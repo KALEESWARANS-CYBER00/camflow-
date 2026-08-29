@@ -44,7 +44,51 @@ export interface StudentProfile {
   resumeLink?: string;
   selfIntroLink?: string;
   photoLink?: string;
+  skills?: string[];
+  placementStatus?: string;
+  campus?: string;
+  program?: string;
+  certifications?: string[];
+  resumes?: ResumeItem[];
+  savedJobIds?: string[];
 }
+
+
+export interface ResumeItem {
+  id: string;
+  title: string;
+  url: string;
+  role?: string;
+  isDefault?: boolean;
+  createdAt?: string;
+}
+
+export interface StudentDashboardData {
+  profileCompletion: ProfileCompletionResult;
+  totalEligibleJobs: number;
+  totalAppliedJobs: number;
+  shortlistedCount: number;
+  interviewCount: number;
+  selectedCount: number;
+  placedCount: number;
+  recommendedJobs: Job[];
+  recentApplications: JobApplication[];
+}
+
+export interface PlacementStatusData {
+  status: 'PLACED' | 'IN_PROCESS' | 'NOT_PLACED';
+  companyName?: string;
+  jobTitle?: string;
+  ctcLpa?: number;
+  placedAt?: string;
+  activeApplications: JobApplication[];
+}
+
+export interface EligibilityResult {
+  eligible: boolean;
+  reasons: string[];
+}
+
 
 export interface AdminProfile {
   id?: string;
@@ -400,4 +444,38 @@ export interface ApiResponse<T> {
     message: string;
     fields?: string[];
   };
+}
+
+export interface JobApplication {
+  id: string;
+  jobId: string;
+  studentId: string;
+  userId?: string;
+  organizationId: string;
+  status: string;
+  stage: string;
+  jobTitle: string;
+  companyName: string;
+  studentName?: string;
+  studentEmail?: string;
+  rollNumber?: string;
+  department?: string;
+  cgpa?: number;
+  email?: string;
+  mobileNumber?: string;
+  resumeLink?: string;
+  atsScore?: number;
+  appliedAt: string;
+  updatedAt?: string;
+}
+
+export interface MemberDashboardDto {
+  myCompaniesCount: number;
+  myJobsCount: number;
+  activeJobsCount: number;
+  forwardedJobsCount: number;
+  totalApplicationsCount: number;
+  myJobs: Job[];
+  myCompanies: Company[];
+  recentApplications: JobApplication[];
 }
