@@ -19,4 +19,9 @@ public class CompanyImportResult {
     private int invalidRows;
     private List<String> errors;
     private List<Company> importedCompanies;
+
+    public int getCreated() { return validRows; }
+    public int getUpdated() { return 0; }
+    public int getDuplicates() { return duplicateRows; }
+    public int getFailed() { return invalidRows; }
 }
