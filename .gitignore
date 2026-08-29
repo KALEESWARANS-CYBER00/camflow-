@@ -1,0 +1,65 @@
+# ==========================================
+# 1. Operating System Files
+# ==========================================
+.DS_Store
+Thumbs.db
+*.log
+
+# ==========================================
+# 2. IDE & Editor Specific Files
+# ==========================================
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# ==========================================
+# 3. Frontend (React / TypeScript)
+# ==========================================
+# Dependencies
+node_modules/
+jspm_packages/
+
+# Production build artifacts
+dist/
+build/
+out/
+
+# TypeScript declaration cache
+*.tsbuildinfo
+
+# Coverage directories (testing)
+coverage/
+
+# ==========================================
+# 4. Backend (Spring Boot / Java)
+# ==========================================
+# Build targets (Maven)
+target/
+*.war
+*.ear
+*.jar
+
+# Build targets (Gradle)
+.gradle/
+build/
+
+# Crash logs
+hs_err_pid*
+
+# ==========================================
+# 5. Security & Environment Variables
+# ==========================================
+# Frontend env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Backend configuration files containing keys
+application-local.properties
+application-local.yml
