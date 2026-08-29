@@ -5,6 +5,7 @@ import { LightfallBackground } from '../components/LightfallBackground';
 import { Flame, ArrowRight, GraduationCap } from 'lucide-react';
 
 export const StudentRegisterPage: React.FC = () => {
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rollNumber, setRollNumber] = useState('');
@@ -22,12 +23,15 @@ export const StudentRegisterPage: React.FC = () => {
     try {
       setLoading(true);
       const res = await authApi.registerStudent({
+        name,
         email,
         password,
         rollNumber,
         campusId,
         organizationId: organizationId || undefined,
+        role: 'STUDENT',
       });
+
 
       if (res.success) {
         navigate('/login', { state: { message: 'Registration successful! Please sign in.' } });
@@ -82,6 +86,21 @@ export const StudentRegisterPage: React.FC = () => {
 
           <form onSubmit={handleRegister}>
             <div className="form-group">
+              <label className="form-label">
+                Full Name <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="John Doe"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+
               <label className="form-label">
                 Institutional Email Address <span className="required">*</span>
               </label>
