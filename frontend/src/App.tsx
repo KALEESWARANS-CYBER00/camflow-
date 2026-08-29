@@ -71,6 +71,14 @@ import { MemberConversationsPage } from './pages/MemberConversationsPage';
 import { RecruiterDashboard } from './pages/RecruiterDashboard';
 import { RecruiterProfilePage } from './pages/RecruiterProfilePage';
 import { RecruiterEditProfilePage } from './pages/RecruiterEditProfilePage';
+import { RecruiterJobsPage } from './pages/RecruiterJobsPage';
+import { RecruiterJobDetailsPage } from './pages/RecruiterJobDetailsPage';
+import { RecruiterApplicationsPage } from './pages/RecruiterApplicationsPage';
+import { RecruiterApplicationDetailsPage } from './pages/RecruiterApplicationDetailsPage';
+import { RecruiterCandidatesPage } from './pages/RecruiterCandidatesPage';
+import { RecruiterCandidateDetailsPage } from './pages/RecruiterCandidateDetailsPage';
+import { RecruiterDrivesPage } from './pages/RecruiterDrivesPage';
+import { RecruiterReportsPage } from './pages/RecruiterReportsPage';
 
 const RootRedirect: React.FC = () => {
   const { user, getDashboardRoute } = useAuth();
@@ -180,6 +188,14 @@ const AppLayout: React.FC = () => {
             <Route path="/recruiter/dashboard" element={<RecruiterDashboard />} />
             <Route path="/recruiter/profile" element={<RecruiterProfilePage />} />
             <Route path="/recruiter/profile/edit" element={<RecruiterEditProfilePage />} />
+            <Route path="/recruiter/jobs" element={<RecruiterJobsPage />} />
+            <Route path="/recruiter/jobs/:jobId" element={<RecruiterJobDetailsPage />} />
+            <Route path="/recruiter/applications" element={<RecruiterApplicationsPage />} />
+            <Route path="/recruiter/applications/:applicationId" element={<RecruiterApplicationDetailsPage />} />
+            <Route path="/recruiter/candidates" element={<RecruiterCandidatesPage />} />
+            <Route path="/recruiter/candidates/:studentId" element={<RecruiterCandidateDetailsPage />} />
+            <Route path="/recruiter/drives" element={<RecruiterDrivesPage />} />
+            <Route path="/recruiter/reports" element={<RecruiterReportsPage />} />
           </Route>
 
           {/* Fallback */}
