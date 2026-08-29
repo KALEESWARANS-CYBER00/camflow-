@@ -23,6 +23,11 @@ import com.camflow.placement.repository.JobRepository;
 import com.camflow.placement.repository.PlacementDriveRepository;
 import com.camflow.profile.model.StudentProfile;
 import com.camflow.profile.repository.StudentProfileRepository;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import com.camflow.user.model.AccessRequest;
 import com.camflow.user.repository.AccessRequestRepository;
 import lombok.Builder;
@@ -152,7 +157,12 @@ public class OrgAdminService {
         accessRequestRepository.save(req);
 
         // Check if user already exists
-        if (!userRepository.existsByEmail(req.getEmail())) {
+        Optional<User> existingUserOpt = userRepository.findByEmail(req.getEmail());
+        if (existingUserOpt.isPresent()) {
+            User existingUser = existingUserOpt.get();
+            existingUser.setAccountStatus(AccountStatus.ACTIVE);
+            userRepository.save(existingUser);
+        } else {
             User newUser = User.builder()
                     .email(req.getEmail())
                     .passwordHash(passwordEncoder.encode("Password123!"))
@@ -177,6 +187,7 @@ public class OrgAdminService {
             savedUser.setProfileId(savedProfile.getId());
             userRepository.save(savedUser);
         }
+
 
         auditLogService.logEvent(adminUser.getId(), adminUser.getEmail(), adminUser.getOrganizationId(),
                 "STUDENT_ACCESS_APPROVED", "STUDENT", req.getEmail(), "Approved student access request: " + req.getRollNumber());
@@ -204,16 +215,33 @@ public class OrgAdminService {
     // Student Import Validation & Execution
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class StudentImportRow {
         private String name;
         private String email;
         private String rollNumber;
         private String department;
         private Integer graduationYear;
+        private String mobileNumber;
+        private Double sslcPercentage;
+        private Double hscPercentage;
+        private Double ugCgpa;
+        private Double pgCgpa;
+        private String gender;
+        private String hostelOrDayScholar;
+        private String github;
+        private String linkedin;
+        private String portfolio;
+        private String resumeLink;
+        private String selfIntroLink;
+        private String photoLink;
     }
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class StudentImportPreview {
         private int totalRows;
         private int validRows;
@@ -233,6 +261,8 @@ public class OrgAdminService {
         List<String> errors = new ArrayList<>();
         List<StudentImportRow> validList = new ArrayList<>();
 
+        if (rows == null) return StudentImportPreview.builder().build();
+
         for (int i = 0; i < rows.size(); i++) {
             StudentImportRow r = rows.get(i);
             int rowNum = i + 1;
@@ -244,19 +274,15 @@ public class OrgAdminService {
                 continue;
             }
 
-            if (userRepository.existsByEmail(r.getEmail())) {
-                dup++;
-                errors.add("Row " + rowNum + ": Email " + r.getEmail() + " already exists in platform.");
-                continue;
-            }
+            String normalizedEmail = r.getEmail().trim().toLowerCase();
+            r.setEmail(normalizedEmail);
 
-            if (studentProfileRepository.findByOrganizationIdAndRollNumber(orgId, r.getRollNumber()).isPresent()) {
+            if (userRepository.existsByEmail(normalizedEmail)) {
                 dup++;
-                errors.add("Row " + rowNum + ": Roll Number " + r.getRollNumber() + " already exists in organization.");
-                continue;
+                errors.add("Row " + rowNum + ": Email " + normalizedEmail + " already exists (will be updated idempotently).");
+            } else {
+                valid++;
             }
-
-            valid++;
             validList.add(r);
         }
 
@@ -277,35 +303,73 @@ public class OrgAdminService {
 
         int count = 0;
         for (StudentImportRow r : preview.getValidStudents()) {
-            User newUser = User.builder()
-                    .email(r.getEmail())
-                    .passwordHash(passwordEncoder.encode("TempPassword123!"))
-                    .role(UserRole.STUDENT)
-                    .organizationId(adminUser.getOrganizationId())
-                    .campusId("Rathinam Tech Zone Campus")
-                    .accountStatus(AccountStatus.ACTIVE)
-                    .emailVerified(true)
-                    .build();
-            User savedUser = userRepository.save(newUser);
+            String email = r.getEmail().trim().toLowerCase();
+            Optional<User> existingUserOpt = userRepository.findByEmail(email);
 
-            StudentProfile profile = StudentProfile.builder()
-                    .userId(savedUser.getId())
-                    .organizationId(adminUser.getOrganizationId())
-                    .name(r.getName() != null ? r.getName() : "Student Candidate")
-                    .email(r.getEmail())
-                    .rollNumber(r.getRollNumber())
-                    .department(r.getDepartment() != null ? r.getDepartment() : "Computer Science & Engineering")
-                    .graduationYear(r.getGraduationYear() != null ? r.getGraduationYear() : 2026)
-                    .build();
+            User user;
+            if (existingUserOpt.isPresent()) {
+                user = existingUserOpt.get();
+            } else {
+                User newUser = User.builder()
+                        .email(email)
+                        .passwordHash(passwordEncoder.encode("TempPassword123!"))
+                        .role(UserRole.STUDENT)
+                        .organizationId(adminUser.getOrganizationId())
+                        .campusId("Rathinam Tech Zone Campus")
+                        .accountStatus(AccountStatus.ACTIVE)
+                        .emailVerified(true)
+                        .build();
+                user = userRepository.save(newUser);
+            }
+
+            // Normalize Student Type
+            String studentType = "DAY_SCHOLAR";
+            if (r.getHostelOrDayScholar() != null) {
+                String val = r.getHostelOrDayScholar().trim().toUpperCase();
+                if (val.contains("HOSTEL")) studentType = "HOSTELLER";
+            }
+
+            Optional<StudentProfile> profileOpt = studentProfileRepository.findByUserId(user.getId())
+                    .or(() -> studentProfileRepository.findByOrganizationIdAndRollNumber(adminUser.getOrganizationId(), r.getRollNumber()));
+
+            StudentProfile profile;
+            if (profileOpt.isPresent()) {
+                profile = profileOpt.get();
+            } else {
+                profile = StudentProfile.builder()
+                        .userId(user.getId())
+                        .organizationId(adminUser.getOrganizationId())
+                        .build();
+            }
+
+            profile.setName(r.getName() != null && !r.getName().isBlank() ? r.getName() : "Student Candidate");
+            profile.setEmail(email);
+            profile.setRollNumber(r.getRollNumber());
+            profile.setDepartment(r.getDepartment() != null ? r.getDepartment() : "Computer Science & Engineering");
+            profile.setGraduationYear(r.getGraduationYear() != null ? r.getGraduationYear() : 2026);
+            if (r.getMobileNumber() != null) profile.setMobileNumber(r.getMobileNumber());
+            if (r.getSslcPercentage() != null) profile.setSslcPercentage(r.getSslcPercentage());
+            if (r.getHscPercentage() != null) profile.setHscPercentage(r.getHscPercentage());
+            if (r.getUgCgpa() != null) profile.setUgCgpa(r.getUgCgpa());
+            if (r.getPgCgpa() != null) profile.setPgCgpa(r.getPgCgpa());
+            if (r.getGender() != null) profile.setGender(r.getGender());
+            profile.setHostelOrDayScholar(studentType);
+            if (r.getGithub() != null) profile.setGithub(r.getGithub());
+            if (r.getLinkedin() != null) profile.setLinkedin(r.getLinkedin());
+            if (r.getPortfolio() != null) profile.setPortfolio(r.getPortfolio());
+            if (r.getResumeLink() != null) profile.setResumeLink(r.getResumeLink());
+            if (r.getSelfIntroLink() != null) profile.setSelfIntroLink(r.getSelfIntroLink());
+            if (r.getPhotoLink() != null) profile.setPhotoLink(r.getPhotoLink());
+
             StudentProfile savedProfile = studentProfileRepository.save(profile);
 
-            savedUser.setProfileId(savedProfile.getId());
-            userRepository.save(savedUser);
+            user.setProfileId(savedProfile.getId());
+            userRepository.save(user);
             count++;
         }
 
         auditLogService.logEvent(adminUser.getId(), adminUser.getEmail(), adminUser.getOrganizationId(),
-                "STUDENTS_IMPORTED", "ORGANIZATION", adminUser.getOrganizationId(), "Imported " + count + " student records.");
+                "STUDENTS_IMPORTED", "ORGANIZATION", adminUser.getOrganizationId(), "Processed " + count + " student records.");
 
         return count;
     }
