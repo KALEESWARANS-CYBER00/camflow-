@@ -9,6 +9,7 @@ import java.util.List;
 @Repository
 public interface AuditLogRepository extends MongoRepository<AuditLog, String> {
     List<AuditLog> findByOrganizationIdOrderByTimestampDesc(String organizationId);
+    List<AuditLog> findTop10ByOrganizationIdOrderByTimestampDesc(String organizationId);
     List<AuditLog> findByActorUserIdOrderByTimestampDesc(String actorUserId);
     List<AuditLog> findAllByOrderByTimestampDesc();
 }
