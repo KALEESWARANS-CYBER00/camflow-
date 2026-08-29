@@ -22,9 +22,12 @@
   --border-focus: #F48C06;
 
   /* Premium High-Contrast Enterprise Dark Typography Colors */
-  --text-primary: #0F172A;     /* Deep Slate Ink */
-  --text-secondary: #334155;   /* Crisp Slate Secondary */
-  --text-muted: #64748B;       /* Muted Detail Caption */
+  --text-primary: #0F172A;
+  /* Deep Slate Ink */
+  --text-secondary: #334155;
+  /* Crisp Slate Secondary */
+  --text-muted: #64748B;
+  /* Muted Detail Caption */
   --text-on-dark: #FFFFFF;
 
   /* Radius & Shadows - GitHub Compact Standard */
@@ -55,7 +58,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   color: var(--camflow-ink);
   font-family: var(--font-sans);
   letter-spacing: -0.025em;
@@ -367,7 +375,10 @@ h1, h2, h3, h4, h5, h6 {
 .auth-hero-side::before {
   content: '';
   position: absolute;
-  top: 0; right: 0; bottom: 0; left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: radial-gradient(circle at 70% 20%, rgba(255, 186, 8, 0.15) 0%, transparent 60%);
   pointer-events: none;
 }
@@ -511,14 +522,56 @@ table.data-table tr:hover td {
   text-transform: uppercase;
 }
 
-.status-badge.cold { background: #f3f4f6; color: #4b5563; border: 1px solid #d1d5db; }
-.status-badge.warm { background: rgba(244, 140, 6, 0.12); color: var(--camflow-dark-orange); border: 1px solid rgba(244, 140, 6, 0.3); }
-.status-badge.hard { background: rgba(220, 47, 2, 0.12); color: var(--camflow-ochre); border: 1px solid rgba(220, 47, 2, 0.3); }
-.status-badge.drive_completed, .status-badge.approved { background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); }
-.status-badge.pending, .status-badge.scheduled { background: rgba(59, 130, 246, 0.12); color: #2563eb; border: 1px solid rgba(59, 130, 246, 0.3); }
-.status-badge.rejected, .status-badge.cancelled { background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.3); }
-.status-badge.open { background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); }
-.status-badge.forwarded { background: rgba(147, 51, 234, 0.12); color: #7e22ce; border: 1px solid rgba(147, 51, 234, 0.3); }
+.status-badge.cold {
+  background: #f3f4f6;
+  color: #4b5563;
+  border: 1px solid #d1d5db;
+}
+
+.status-badge.warm {
+  background: rgba(244, 140, 6, 0.12);
+  color: var(--camflow-dark-orange);
+  border: 1px solid rgba(244, 140, 6, 0.3);
+}
+
+.status-badge.hard {
+  background: rgba(220, 47, 2, 0.12);
+  color: var(--camflow-ochre);
+  border: 1px solid rgba(220, 47, 2, 0.3);
+}
+
+.status-badge.drive_completed,
+.status-badge.approved {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status-badge.pending,
+.status-badge.scheduled {
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563eb;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.status-badge.rejected,
+.status-badge.cancelled {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.status-badge.open {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status-badge.forwarded {
+  background: rgba(147, 51, 234, 0.12);
+  color: #7e22ce;
+  border: 1px solid rgba(147, 51, 234, 0.3);
+}
 
 /* Alerts */
 .alert {
@@ -570,7 +623,8 @@ table.data-table tr:hover td {
     font-size: 2rem;
   }
 
-  .grid-3, .grid-4 {
+  .grid-3,
+  .grid-4 {
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -586,7 +640,9 @@ table.data-table tr:hover td {
     border-bottom: 1px solid var(--border-color);
   }
 
-  .grid-2, .grid-3, .grid-4 {
+  .grid-2,
+  .grid-3,
+  .grid-4 {
     grid-template-columns: 1fr;
   }
 
