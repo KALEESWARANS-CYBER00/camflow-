@@ -24,12 +24,25 @@ import { AdminEditProfilePage } from './pages/AdminEditProfilePage';
 import { OrganizationProfilePage } from './pages/OrganizationProfilePage';
 import { OrganizationEditPage } from './pages/OrganizationEditPage';
 import { ManageUsersPage } from './pages/ManageUsersPage';
+import { DepartmentManagementPage } from './pages/DepartmentManagementPage';
+import { StudentAccessRequestsPage } from './pages/StudentAccessRequestsPage';
+import { StudentImportPage } from './pages/StudentImportPage';
+import { CompanyManagementPage } from './pages/CompanyManagementPage';
+import { JobManagementPage } from './pages/JobManagementPage';
+import { PlacementDrivePage } from './pages/PlacementDrivePage';
+import { AdminReportsPage } from './pages/AdminReportsPage';
+import { AuditLogPage } from './pages/AuditLogPage';
 
 // Manager Pages
 import { ManagerDashboard } from './pages/ManagerDashboard';
 import { ManagerProfilePage } from './pages/ManagerProfilePage';
 import { ManagerEditProfilePage } from './pages/ManagerEditProfilePage';
 import { AssignedMembersPage } from './pages/AssignedMembersPage';
+import { ManagerCompanyPage } from './pages/ManagerCompanyPage';
+import { ManagerJobsPage } from './pages/ManagerJobsPage';
+import { ManagerConversationsPage } from './pages/ManagerConversationsPage';
+import { MemberActivityPage } from './pages/MemberActivityPage';
+import { ManagerReportsPage } from './pages/ManagerReportsPage';
 
 // Member Pages
 import { MemberDashboard } from './pages/MemberDashboard';
@@ -81,14 +94,30 @@ const AppLayout: React.FC = () => {
             <Route path="/org-admin/organization" element={<OrganizationProfilePage />} />
             <Route path="/org-admin/organization/edit" element={<OrganizationEditPage />} />
             <Route path="/org-admin/users" element={<ManageUsersPage />} />
+            <Route path="/org-admin/departments" element={<DepartmentManagementPage />} />
+            <Route path="/org-admin/access-requests" element={<StudentAccessRequestsPage />} />
+            <Route path="/org-admin/student-import" element={<StudentImportPage />} />
+            <Route path="/org-admin/companies" element={<CompanyManagementPage />} />
+            <Route path="/org-admin/jobs" element={<JobManagementPage />} />
+            <Route path="/org-admin/drives" element={<PlacementDrivePage />} />
+            <Route path="/org-admin/reports" element={<AdminReportsPage />} />
+            <Route path="/org-admin/audit-logs" element={<AuditLogPage />} />
           </Route>
 
           {/* Org Manager Routes */}
           <Route element={<ProtectedRoute allowedRoles={['ORG_MANAGER']} />}>
             <Route path="/org-manager/dashboard" element={<ManagerDashboard />} />
+            <Route path="/org-manager/companies" element={<ManagerCompanyPage />} />
+            <Route path="/org-manager/jobs" element={<ManagerJobsPage />} />
+            <Route path="/org-manager/drives" element={<PlacementDrivePage />} />
+            <Route path="/org-manager/applications" element={<ManagerJobsPage />} />
+            <Route path="/org-manager/members" element={<AssignedMembersPage />} />
+            <Route path="/org-manager/member-activity" element={<MemberActivityPage />} />
+            <Route path="/org-manager/conversations" element={<ManagerConversationsPage />} />
+            <Route path="/org-manager/recruiter-conversations" element={<ManagerConversationsPage />} />
+            <Route path="/org-manager/reports" element={<ManagerReportsPage />} />
             <Route path="/org-manager/profile" element={<ManagerProfilePage />} />
             <Route path="/org-manager/profile/edit" element={<ManagerEditProfilePage />} />
-            <Route path="/org-manager/members" element={<AssignedMembersPage />} />
           </Route>
 
           {/* Org Member Routes */}
