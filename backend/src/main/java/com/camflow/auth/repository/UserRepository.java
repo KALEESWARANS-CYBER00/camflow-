@@ -13,5 +13,6 @@ public interface UserRepository extends MongoRepository<User, String> {
     Optional<User> findByEmail(String email);
     boolean existsByEmail(String email);
     List<User> findByOrganizationId(String organizationId);
+    long countByOrganizationId(String organizationId);
     List<User> findByOrganizationIdAndRole(String organizationId, UserRole role);
 }
