@@ -504,6 +504,61 @@ export const memberApi = {
   },
 };
 
+export const recruiterApi = {
+  getDashboard: async () => {
+    const res = await api.get<ApiResponse<any>>('/recruiter/dashboard');
+    return res.data;
+  },
+  getProfile: async () => {
+    const res = await api.get<ApiResponse<RecruiterProfile>>('/recruiter/profile');
+    return res.data;
+  },
+  updateProfile: async (profile: Partial<RecruiterProfile>) => {
+    const res = await api.put<ApiResponse<RecruiterProfile>>('/recruiter/profile', profile);
+    return res.data;
+  },
+  getJobs: async () => {
+    const res = await api.get<ApiResponse<Job[]>>('/recruiter/jobs');
+    return res.data;
+  },
+  getJobById: async (jobId: string) => {
+    const res = await api.get<ApiResponse<Job>>(`/recruiter/jobs/${jobId}`);
+    return res.data;
+  },
+  getApplications: async (params?: { jobId?: string; stage?: string }) => {
+    const res = await api.get<ApiResponse<any[]>>('/recruiter/applications', { params });
+    return res.data;
+  },
+  getApplicationById: async (applicationId: string) => {
+    const res = await api.get<ApiResponse<any>>(`/recruiter/applications/${applicationId}`);
+    return res.data;
+  },
+  updateApplicationStatus: async (applicationId: string, status: string) => {
+    const res = await api.put<ApiResponse<import('../types').JobApplication>>(`/recruiter/applications/${applicationId}/status`, { status });
+    return res.data;
+  },
+  getCandidates: async () => {
+    const res = await api.get<ApiResponse<StudentProfile[]>>('/recruiter/candidates');
+    return res.data;
+  },
+  getCandidateById: async (studentId: string) => {
+    const res = await api.get<ApiResponse<any>>(`/recruiter/candidates/${studentId}`);
+    return res.data;
+  },
+  getDrives: async () => {
+    const res = await api.get<ApiResponse<PlacementDrive[]>>('/recruiter/drives');
+    return res.data;
+  },
+  getDriveById: async (driveId: string) => {
+    const res = await api.get<ApiResponse<PlacementDrive>>(`/recruiter/drives/${driveId}`);
+    return res.data;
+  },
+  getReports: async () => {
+    const res = await api.get<ApiResponse<any>>('/recruiter/reports');
+    return res.data;
+  },
+};
+
 export default api;
 
 
