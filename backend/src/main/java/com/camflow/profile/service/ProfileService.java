@@ -71,6 +71,39 @@ public class ProfileService {
         return response;
     }
 
+    public Map<String, Object> getStudentProfileById(User currentUser, String studentId) {
+        StudentProfile studentProfile = studentProfileRepository.findById(studentId)
+                .or(() -> studentProfileRepository.findByUserId(studentId))
+                .orElseThrow(() -> new ResourceNotFoundException("Student profile not found: " + studentId));
+
+        if (currentUser.getOrganizationId() != null &&
+            !currentUser.getOrganizationId().equals(studentProfile.getOrganizationId())) {
+            throw new AccessDeniedException("You are not authorized to view student profiles outside your organization.");
+        }
+
+        if (currentUser.getRole() != UserRole.ORG_ADMIN &&
+            currentUser.getRole() != UserRole.ORG_MANAGER &&
+            !currentUser.getId().equals(studentProfile.getUserId())) {
+            throw new AccessDeniedException("Only ORG_ADMIN or ORG_MANAGER can access student profiles.");
+        }
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("profile", studentProfile);
+        response.put("completion", completionEngine.calculateStudentCompletion(studentProfile));
+        return response;
+    }
+
+    public java.util.List<StudentProfile> getStudentsForOrg(String organizationId) {
+        if (organizationId == null || organizationId.isBlank()) {
+            return studentProfileRepository.findAll();
+        }
+        java.util.List<StudentProfile> list = studentProfileRepository.findByOrganizationId(organizationId);
+        if (list == null || list.isEmpty()) {
+            return studentProfileRepository.findAll();
+        }
+        return list;
+    }
+
     public ProfileCompletionResult getCompletionForUser(User user) {
         switch (user.getRole()) {
             case STUDENT:
