@@ -32,10 +32,43 @@ export const Sidebar: React.FC = () => {
 
       {role === 'STUDENT' && (
         <>
+          <div className="sidebar-section-header">OVERVIEW</div>
           <NavLink to="/student/dashboard" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
             <LayoutDashboard size={18} />
             Dashboard
           </NavLink>
+
+          <div className="sidebar-section-header">OPPORTUNITIES</div>
+          <NavLink to="/student/jobs" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <BriefcaseBusiness size={18} />
+            Jobs
+          </NavLink>
+          <NavLink to="/student/recommended-jobs" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <Briefcase size={18} />
+            Recommended Jobs
+          </NavLink>
+          <NavLink to="/student/saved-jobs" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <Layers size={18} />
+            Saved Jobs
+          </NavLink>
+
+          <div className="sidebar-section-header">APPLICATIONS</div>
+          <NavLink to="/student/applications" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <FileCheck size={18} />
+            My Applications
+          </NavLink>
+
+          <div className="sidebar-section-header">PLACEMENT</div>
+          <NavLink to="/student/drives" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <CalendarCheck size={18} />
+            Placement Drives
+          </NavLink>
+          <NavLink to="/student/placement-status" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <ShieldCheck size={18} />
+            Placement Status
+          </NavLink>
+
+          <div className="sidebar-section-header">PROFILE</div>
           <NavLink to="/student/profile" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
             <User size={18} />
             My Profile
@@ -43,6 +76,14 @@ export const Sidebar: React.FC = () => {
           <NavLink to="/student/profile/edit" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
             <GraduationCap size={18} />
             Academic Details
+          </NavLink>
+          <NavLink to="/student/skills" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <BarChart3 size={18} />
+            Skills
+          </NavLink>
+          <NavLink to="/student/resume" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <FileSpreadsheet size={18} />
+            Resume & Portfolio
           </NavLink>
         </>
       )}
@@ -163,16 +204,60 @@ export const Sidebar: React.FC = () => {
 
       {role === 'ORG_MEMBER' && (
         <>
+          <div className="sidebar-section-header">OVERVIEW</div>
           <NavLink to="/org-member/dashboard" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
             <LayoutDashboard size={18} />
-            Member Dashboard
+            Dashboard
           </NavLink>
+
+          <div className="sidebar-section-header">PLACEMENT</div>
+          <NavLink to="/org-member/companies" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <Building size={18} />
+            Companies
+          </NavLink>
+          <NavLink to="/org-member/jobs" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <BriefcaseBusiness size={18} />
+            Jobs
+          </NavLink>
+          <NavLink to="/org-member/applications" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <FileCheck size={18} />
+            Applications
+          </NavLink>
+          <NavLink to="/org-member/drives" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <CalendarCheck size={18} />
+            Placement Drives
+          </NavLink>
+
+          <div className="sidebar-section-header">STUDENTS</div>
+          <NavLink to="/org-member/students" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <GraduationCap size={18} />
+            Students
+          </NavLink>
+
+          <div className="sidebar-section-header">COMMUNICATION</div>
+          <NavLink to="/org-member/conversations" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <Users size={18} />
+            Conversations
+          </NavLink>
+
+          <div className="sidebar-section-header">REPORTS & ACTIVITY</div>
+          <NavLink to="/org-member/reports" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <BarChart3 size={18} />
+            Reports
+          </NavLink>
+          <NavLink to="/org-member/activity" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+            <ShieldCheck size={18} />
+            Activity Log
+          </NavLink>
+
+          <div className="sidebar-section-header">PROFILE</div>
           <NavLink to="/org-member/profile" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
             <User size={18} />
-            Member Profile
+            My Profile
           </NavLink>
         </>
       )}
+
 
       {role === 'RECRUITER' && (
         <>
