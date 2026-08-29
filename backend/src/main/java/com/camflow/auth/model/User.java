@@ -38,6 +38,11 @@ public class User {
     private String campusId;
 
     private String profileId;
+    private String managerId;
+    private String memberId;
+    private String studentId;
+    private String recruiterId;
+    private LocalDateTime lastLoginAt;
 
     @Builder.Default
     private AccountStatus accountStatus = AccountStatus.ACTIVE;
