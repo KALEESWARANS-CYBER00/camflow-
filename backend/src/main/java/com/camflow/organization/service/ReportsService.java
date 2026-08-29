@@ -77,15 +77,23 @@ public class ReportsService {
         private String email;
     }
 
+    private final com.camflow.placement.repository.JobApplicationRepository jobApplicationRepository;
+    private final com.camflow.placement.repository.PlacementRecordRepository placementRecordRepository;
+
     public List<DepartmentReportRow> getDepartmentReport(User user) {
         String orgId = user.getOrganizationId();
         List<Department> depts = departmentRepository.findByOrganizationIdAndActiveTrue(orgId);
         List<StudentProfile> allStudents = studentProfileRepository.findByOrganizationId(orgId);
         List<PlacementDrive> drives = driveRepository.findByOrganizationIdAndStatus(orgId, "DRIVE_COMPLETED");
+        List<com.camflow.placement.model.JobApplication> allApps = jobApplicationRepository.findByOrganizationId(orgId);
+        List<com.camflow.placement.model.PlacementRecord> allPlacements = placementRecordRepository.findByOrganizationId(orgId);
 
         Set<String> placedStudentIds = new HashSet<>();
         for (PlacementDrive d : drives) {
             if (d.getPlacedStudentIds() != null) placedStudentIds.addAll(d.getPlacedStudentIds());
+        }
+        for (com.camflow.placement.model.PlacementRecord pr : allPlacements) {
+            if (pr.getStudentId() != null) placedStudentIds.add(pr.getStudentId());
         }
 
         List<DepartmentReportRow> report = new ArrayList<>();
@@ -95,15 +103,22 @@ public class ReportsService {
                     .toList();
 
             long total = deptStudents.size();
-            long placed = deptStudents.stream().filter(s -> placedStudentIds.contains(s.getId()) || placedStudentIds.contains(s.getUserId())).count();
+            long placed = deptStudents.stream().filter(s -> 
+                placedStudentIds.contains(s.getId()) || 
+                placedStudentIds.contains(s.getUserId()) || 
+                "PLACED".equalsIgnoreCase(s.getPlacementStatus())
+            ).count();
             long unplaced = Math.max(0, total - placed);
+            long appCount = allApps.stream()
+                    .filter(a -> dept.getDepartmentName().equalsIgnoreCase(a.getDepartment()))
+                    .count();
             double pct = total > 0 ? (placed * 100.0 / total) : 0.0;
 
             report.add(DepartmentReportRow.builder()
                     .departmentName(dept.getDepartmentName())
                     .totalStudents(total)
                     .eligibleStudents(total)
-                    .applicationsCount(total * 2)
+                    .applicationsCount(appCount)
                     .selectedCount(placed)
                     .placedStudents(placed)
                     .yetToBePlacedStudents(unplaced)
