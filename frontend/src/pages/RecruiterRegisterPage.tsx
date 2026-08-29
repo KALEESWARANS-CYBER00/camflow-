@@ -1,41 +1,33 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authApi } from '../services/api';
-import { useAuth } from '../context/AuthContext';
-import { Briefcase, ShieldCheck } from 'lucide-react';
+import { LightfallBackground } from '../components/LightfallBackground';
+import { Flame, ArrowRight, Briefcase } from 'lucide-react';
 
 export const RecruiterRegisterPage: React.FC = () => {
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [company, setCompany] = useState('');
   const [designation, setDesignation] = useState('');
-  const [mobileNumber, setMobileNumber] = useState('');
-
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
     try {
-      const res = await authApi.register({
-        name,
+      const res = await authApi.registerRecruiter({
         email,
         password,
-        role: 'RECRUITER',
         company,
         designation,
-        mobileNumber,
       });
 
-      if (res.success && res.data) {
-        login(res.data.token, res.data.user, res.data.profileCompletion);
-        navigate('/recruiter/dashboard');
+      if (res.success) {
+        navigate('/login', { state: { message: 'Recruiter account registered! Please sign in.' } });
       } else {
         setError(res.error?.message || 'Registration failed.');
       }
@@ -47,104 +39,112 @@ export const RecruiterRegisterPage: React.FC = () => {
   };
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '85vh', padding: '2rem 0' }}>
-      <div className="card" style={{ width: '100%', maxWidth: '480px' }}>
-        <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-          <div className="logo-icon" style={{ margin: '0 auto 1rem auto', width: '44px', height: '44px' }}>
-            <Briefcase size={24} color="#ffffff" />
+    <div className="auth-page">
+      <div className="auth-hero-side" style={{ background: '#03071E', position: 'relative', overflow: 'hidden' }}>
+        {/* Only Lightfall Background on Recruiter Registration Page */}
+        <LightfallBackground />
+
+        <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
+          <div className="auth-hero-brand">
+            <div className="auth-hero-logo" style={{ background: 'var(--camflow-orange)', color: '#03071E' }}>
+              <Flame size={28} />
+            </div>
+            <div>
+              <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#ffffff' }}>CamFlow</h2>
+              <p style={{ fontSize: '0.8rem', color: 'var(--camflow-amber)' }}>Rathinam Global Deemed to be University</p>
+            </div>
           </div>
-          <h2 style={{ fontSize: '1.5rem' }}>Recruiter Registration</h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-            Connect with campus talent through CamFlow
-          </p>
+
+          <div style={{ margin: '3rem 0' }}>
+            <h1 className="auth-hero-title" style={{ fontSize: '2.4rem', fontWeight: 800, color: '#ffffff', lineHeight: 1.2 }}>
+              Connect with Top Tier Institutional Talent
+            </h1>
+            <p className="auth-hero-subtitle" style={{ color: 'rgba(255, 255, 255, 0.75)', fontSize: '1rem', marginTop: '1rem' }}>
+              Register your corporate recruiting handle to conduct campus recruitment drives and engage verified student candidates.
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', color: 'rgba(255, 255, 255, 0.75)' }}>
+            <Briefcase size={18} color="var(--camflow-amber)" /> Verified Corporate Talent Acquisition Account
+          </div>
         </div>
+      </div>
 
-        {error && <div className="alert alert-error">{error}</div>}
+      <div className="auth-form-side">
+        <div className="auth-card">
+          <h2 className="auth-title">Recruiter Registration</h2>
+          <p className="auth-subtitle">Create corporate recruitment handle</p>
 
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label className="form-label">Full Name *</label>
-            <input
-              type="text"
-              className="form-input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Vikram Malhotra"
-              required
-            />
-          </div>
+          {error && <div className="alert alert-error">{error}</div>}
 
-          <div className="form-group">
-            <label className="form-label">Work Email Address *</label>
-            <input
-              type="email"
-              className="form-input"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="vikram@techcorp.com"
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label className="form-label">Password *</label>
-            <input
-              type="password"
-              className="form-input"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 6 characters"
-              minLength={6}
-              required
-            />
-          </div>
-
-          <div className="grid-2">
+          <form onSubmit={handleRegister}>
             <div className="form-group">
-              <label className="form-label">Company Name *</label>
+              <label className="form-label">
+                Corporate Email Address <span className="required">*</span>
+              </label>
+              <input
+                type="email"
+                className="form-input"
+                placeholder="recruiter@company.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">
+                Company Name <span className="required">*</span>
+              </label>
               <input
                 type="text"
                 className="form-input"
+                placeholder="Acme Corp / Tech Innovations"
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                placeholder="Nexus Tech Innovations"
                 required
               />
             </div>
 
             <div className="form-group">
-              <label className="form-label">Designation *</label>
+              <label className="form-label">
+                Designation <span className="required">*</span>
+              </label>
               <input
                 type="text"
                 className="form-input"
+                placeholder="Talent Acquisition Manager"
                 value={designation}
                 onChange={(e) => setDesignation(e.target.value)}
-                placeholder="Talent Acquisition Lead"
                 required
               />
             </div>
+
+            <div className="form-group">
+              <label className="form-label">
+                Password <span className="required">*</span>
+              </label>
+              <input
+                type="password"
+                className="form-input"
+                placeholder="Minimum 8 characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+
+            <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: '1rem' }} disabled={loading}>
+              {loading ? 'Registering...' : 'Register Corporate Recruiter'} <ArrowRight size={18} />
+            </button>
+          </form>
+
+          <div style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.875rem' }}>
+            <span style={{ color: 'var(--text-secondary)' }}>Already registered? </span>
+            <Link to="/login" style={{ color: 'var(--camflow-ochre)', fontWeight: 600, textDecoration: 'none' }}>
+              Sign In Here
+            </Link>
           </div>
-
-          <div className="form-group">
-            <label className="form-label">Mobile / Phone Number *</label>
-            <input
-              type="tel"
-              className="form-input"
-              value={mobileNumber}
-              onChange={(e) => setMobileNumber(e.target.value)}
-              placeholder="+91 9876543210"
-              required
-            />
-          </div>
-
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '1rem' }} disabled={loading}>
-            <Briefcase size={18} />
-            {loading ? 'Creating Recruiter Account...' : 'Register Recruiter Account'}
-          </button>
-        </form>
-
-        <div style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-          Already registered? <Link to="/login">Sign In</Link>
         </div>
       </div>
     </div>
