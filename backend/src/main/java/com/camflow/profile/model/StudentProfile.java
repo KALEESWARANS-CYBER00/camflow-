@@ -8,6 +8,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.CompoundIndexes;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -19,7 +20,10 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Document(collection = "student_profiles")
-@CompoundIndex(name = "org_roll_idx", def = "{'organizationId': 1, 'rollNumber': 1}", unique = true)
+@CompoundIndexes({
+    @CompoundIndex(name = "org_roll_idx", def = "{'organizationId': 1, 'rollNumber': 1}", unique = true),
+    @CompoundIndex(name = "org_email_idx", def = "{'organizationId': 1, 'email': 1}", unique = true)
+})
 public class StudentProfile {
 
     @Id
@@ -30,6 +34,8 @@ public class StudentProfile {
 
     @Indexed
     private String organizationId;
+
+    private String campusId;
 
     // Required Fields
     private String rollNumber;
@@ -46,9 +52,15 @@ public class StudentProfile {
     private List<String> skills;
     private List<String> certifications;
 
+    // Resumes Management
+    private List<ResumeItem> resumes;
+
+    // Saved Jobs
+    private List<String> savedJobIds;
+
     // Optional Fields
     private String gender; // e.g. Male, Female, Other
-    private String hostelOrDayScholar; // Hostel, Day Scholar
+    private String hostelOrDayScholar; // HOSTELLER, DAY_SCHOLAR
     private Double pgCgpa;
     private String github;
     private String linkedin;
