@@ -8,7 +8,7 @@ spring:
     name: camflow-backend
   data:
     mongodb:
-      uri: mongodb://localhost:27017/camflow_db
+      uri: mongodb://localhost:27018/camflow_db
       auto-index-creation: true
 
 camflow:
