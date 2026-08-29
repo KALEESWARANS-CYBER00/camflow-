@@ -1,0 +1,60 @@
+package com.camflow.profile.model;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import java.time.LocalDateTime;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Document(collection = "student_profiles")
+@CompoundIndex(name = "org_roll_idx", def = "{'organizationId': 1, 'rollNumber': 1}", unique = true)
+public class StudentProfile {
+
+    @Id
+    private String id;
+
+    @Indexed
+    private String userId;
+
+    @Indexed
+    private String organizationId;
+
+    // Required Fields
+    private String rollNumber;
+    private String name;
+    private String department;
+    private Integer graduationYear;
+    private String email;
+    private String mobileNumber;
+    private Double ugCgpa;
+    private Double sslcPercentage;
+    private Double hscPercentage;
+
+    // Optional Fields
+    private String gender; // e.g. Male, Female, Other
+    private String hostelOrDayScholar; // Hostel, Day Scholar
+    private Double pgCgpa;
+    private String github;
+    private String linkedin;
+    private String portfolio;
+    private String resumeLink;
+    private String selfIntroLink;
+    private String photoLink;
+
+    @CreatedDate
+    private LocalDateTime createdAt;
+
+    @LastModifiedDate
+    private LocalDateTime updatedAt;
+}
