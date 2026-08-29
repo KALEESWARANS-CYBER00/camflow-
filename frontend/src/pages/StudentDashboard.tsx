@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { profileApi } from '../services/api';
 import { StudentProfile } from '../types';
 import { ProfileCompletionCard } from '../components/ProfileCompletionCard';
-import { GraduationCap, Award, BookOpen, FileText, CheckCircle2, User } from 'lucide-react';
+import { GraduationCap, Award, FileText } from 'lucide-react';
 
 export const StudentDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -20,11 +20,11 @@ export const StudentDashboard: React.FC = () => {
   return (
     <div className="page-wrapper">
       <div style={{ marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '1.8rem', marginBottom: '0.3rem' }}>
-          Welcome back, {profile?.name || user?.email}! 🎓
+        <h1 style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--camflow-ink)' }}>
+          Welcome back, {profile?.name || user?.email}
         </h1>
-        <p style={{ color: 'var(--text-secondary)' }}>
-          Student Placement Dashboard & Portfolio Management
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+          Student Placement Dashboard & Academic Profile Management
         </p>
       </div>
 
@@ -33,27 +33,27 @@ export const StudentDashboard: React.FC = () => {
       <div className="grid-3" style={{ marginBottom: '2rem' }}>
         <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-            <div style={{ padding: '0.6rem', background: 'rgba(59, 130, 246, 0.15)', borderRadius: 'var(--radius-md)', color: '#60a5fa' }}>
+            <div style={{ padding: '0.6rem', background: 'rgba(232, 93, 4, 0.12)', borderRadius: 'var(--radius-md)', color: 'var(--camflow-autumn)' }}>
               <GraduationCap size={22} />
             </div>
             <div>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Academic Branch</span>
-              <h3 style={{ fontSize: '1rem' }}>{profile?.department || 'Not Specified'}</h3>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--camflow-ink)' }}>{profile?.department || 'Not Specified'}</h3>
             </div>
           </div>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Batch Year: {profile?.graduationYear || '2026'}
+            Graduation Batch: {profile?.graduationYear || '2026'}
           </p>
         </div>
 
         <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-            <div style={{ padding: '0.6rem', background: 'rgba(16, 185, 129, 0.15)', borderRadius: 'var(--radius-md)', color: '#34d399' }}>
+            <div style={{ padding: '0.6rem', background: 'rgba(250, 163, 7, 0.12)', borderRadius: 'var(--radius-md)', color: 'var(--camflow-amber)' }}>
               <Award size={22} />
             </div>
             <div>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>UG Cumulative CGPA</span>
-              <h3 style={{ fontSize: '1.25rem', color: '#34d399' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--camflow-ink)' }}>
                 {profile?.ugCgpa ? `${profile.ugCgpa} / 10.0` : 'Pending'}
               </h3>
             </div>
@@ -65,16 +65,16 @@ export const StudentDashboard: React.FC = () => {
 
         <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-            <div style={{ padding: '0.6rem', background: 'rgba(168, 85, 247, 0.15)', borderRadius: 'var(--radius-md)', color: '#c084fc' }}>
+            <div style={{ padding: '0.6rem', background: 'rgba(157, 2, 8, 0.12)', borderRadius: 'var(--radius-md)', color: 'var(--camflow-oxblood)' }}>
               <FileText size={22} />
             </div>
             <div>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Placement Resume</span>
-              <h3 style={{ fontSize: '1rem' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 600 }}>
                 {profile?.resumeLink ? (
-                  <a href={profile.resumeLink} target="_blank" rel="noreferrer">View Resume ↗</a>
+                  <a href={profile.resumeLink} target="_blank" rel="noreferrer" style={{ color: 'var(--camflow-ochre)' }}>View Resume ↗</a>
                 ) : (
-                  <span style={{ color: '#fca5a5' }}>Not Uploaded</span>
+                  <span style={{ color: 'var(--camflow-brick)' }}>Not Uploaded</span>
                 )}
               </h3>
             </div>
