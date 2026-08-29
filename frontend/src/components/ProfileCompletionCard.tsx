@@ -1,65 +1,64 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { AlertTriangle, CheckCircle, Edit3 } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Sparkles, Edit3 } from 'lucide-react';
 
 interface Props {
   editLink: string;
 }
 
 export const ProfileCompletionCard: React.FC<Props> = ({ editLink }) => {
-  const { completion } = useAuth();
-  if (!completion) return null;
+  const { profileCompletion } = useAuth();
 
-  const isComplete = completion.status === 'COMPLETE';
+  if (!profileCompletion) return null;
+
+  const { percentage, status, missingRequiredFields, completedRequiredCount, totalRequiredCount } = profileCompletion;
+  const isComplete = status === 'COMPLETE';
 
   return (
-    <div className="completion-card">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <h3 style={{ fontSize: '1.1rem', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            {isComplete ? (
-              <CheckCircle color="#10b981" size={20} />
-            ) : (
-              <AlertTriangle color="#f59e0b" size={20} />
-            )}
-            Profile Completion Status: {completion.percentage}%
-          </h3>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            {isComplete
-              ? 'All required profile information is filled and verified.'
-              : `${completion.completedRequiredCount} of ${completion.totalRequiredCount} required fields completed.`}
-          </p>
+    <div className="card" style={{ marginBottom: '1.5rem', borderLeft: '4px solid var(--camflow-orange)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Sparkles size={20} color="var(--camflow-orange)" />
+          <h3 className="card-title" style={{ fontSize: '1.1rem' }}>Profile Completion Status</h3>
         </div>
-
-        <Link to={editLink} className="btn btn-secondary btn-sm">
-          <Edit3 size={16} />
-          Edit Profile
-        </Link>
+        <span style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--camflow-ink)' }}>
+          {percentage}%
+        </span>
       </div>
 
-      <div className="completion-bar-wrapper">
-        <div 
-          className="completion-bar-fill" 
-          style={{ 
-            width: `${completion.percentage}%`,
-            background: isComplete ? 'linear-gradient(135deg, #10b981, #059669)' : 'var(--accent-gradient)' 
-          }} 
+      {/* Fiery Sunset Progress Bar */}
+      <div className="completion-bar-container" style={{ marginBottom: '1rem' }}>
+        <div
+          className="completion-bar-fill"
+          style={{ width: `${percentage}%` }}
         />
       </div>
 
-      {!isComplete && completion.missingRequiredFields.length > 0 && (
-        <div style={{ marginTop: '0.75rem' }}>
-          <span style={{ fontSize: '0.8rem', color: '#fca5a5', fontWeight: 600 }}>Missing Required Fields:</span>
-          <div className="missing-fields-list">
-            {completion.missingRequiredFields.map((field) => (
-              <span key={field} className="field-chip">
-                ✗ {field}
-              </span>
-            ))}
-          </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+        <div>
+          {isComplete ? (
+            <p style={{ color: '#059669', display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600, fontSize: '0.9rem' }}>
+              <CheckCircle2 size={18} /> Required profile information is 100% complete!
+            </p>
+          ) : (
+            <div>
+              <p style={{ color: 'var(--camflow-brick)', display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600, fontSize: '0.9rem' }}>
+                <AlertCircle size={18} /> Attention: Complete missing required fields to unlock placement features.
+              </p>
+              {missingRequiredFields && missingRequiredFields.length > 0 && (
+                <p style={{ fontSize: '0.825rem', color: 'var(--text-secondary)', marginTop: '0.3rem' }}>
+                  <strong>Missing Required Fields ({completedRequiredCount}/{totalRequiredCount}):</strong> {missingRequiredFields.join(', ')}
+                </p>
+              )}
+            </div>
+          )}
         </div>
-      )}
+
+        <Link to={editLink} className="btn btn-primary btn-sm">
+          <Edit3 size={15} /> Edit Profile
+        </Link>
+      </div>
     </div>
   );
 };
