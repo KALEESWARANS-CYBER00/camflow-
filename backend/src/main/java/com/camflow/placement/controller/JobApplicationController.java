@@ -44,6 +44,9 @@ public class JobApplicationController {
         return ResponseEntity.ok(ApiResponse.success(apps));
     }
 
+    private final com.camflow.placement.repository.PlacementRecordRepository placementRecordRepository;
+    private final com.camflow.audit.service.AuditLogService auditLogService;
+
     @PutMapping("/{id}/stage")
     public ResponseEntity<ApiResponse<JobApplication>> updateStage(
             @AuthenticationPrincipal UserPrincipal principal,
@@ -67,6 +70,46 @@ public class JobApplicationController {
             app.setStage(newStage);
             app.setUpdatedAt(Instant.now());
             applicationRepository.save(app);
+
+            // Handle Placement Record & Profile update on selection
+            if ("SELECTED".equalsIgnoreCase(newStage) || "OFFER_ISSUED".equalsIgnoreCase(newStage)) {
+                com.camflow.placement.model.Job job = jobRepository.findById(app.getJobId()).orElse(null);
+                Double ctc = (job != null && job.getCtcLpa() != null) ? job.getCtcLpa() : 0.0;
+
+                com.camflow.placement.model.PlacementRecord record = placementRecordRepository
+                        .findByOrganizationIdAndStudentIdAndJobId(app.getOrganizationId(), app.getStudentId(), app.getJobId())
+                        .orElse(com.camflow.placement.model.PlacementRecord.builder()
+                                .organizationId(app.getOrganizationId())
+                                .studentId(app.getStudentId())
+                                .studentName(app.getStudentName())
+                                .rollNumber(app.getRollNumber())
+                                .department(app.getDepartment())
+                                .companyId(app.getCompanyId())
+                                .companyName(app.getCompanyName())
+                                .jobId(app.getJobId())
+                                .jobTitle(app.getJobTitle())
+                                .ctc(ctc)
+                                .placementDate(Instant.now())
+                                .status("SELECTED")
+                                .createdAt(Instant.now())
+                                .build());
+                
+                record.setStatus("SELECTED");
+                record.setUpdatedAt(Instant.now());
+                placementRecordRepository.save(record);
+
+                // Update StudentProfile status to PLACED
+                if (app.getStudentId() != null) {
+                    studentProfileRepository.findById(app.getStudentId()).ifPresent(sp -> {
+                        sp.setPlacementStatus("PLACED");
+                        studentProfileRepository.save(sp);
+                    });
+                }
+
+                auditLogService.logEvent(user.getId(), user.getEmail(), user.getOrganizationId(),
+                        "PLACEMENT_RECORD_CREATED", "PLACEMENT", record.getId(),
+                        "Student " + app.getStudentName() + " placed at " + app.getCompanyName() + " for role " + app.getJobTitle());
+            }
 
             // Real-time Notification to Student
             if (app.getStudentId() != null) {
