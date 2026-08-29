@@ -51,13 +51,24 @@ export const authApi = {
     return res.data;
   },
   registerStudent: async (data: any) => {
-    const res = await api.post<ApiResponse<AuthResponse>>('/auth/register/student', data);
+    const payload = {
+      ...data,
+      role: 'STUDENT',
+      name: data.name || (data.email ? data.email.split('@')[0] : 'Student Candidate'),
+    };
+    const res = await api.post<ApiResponse<AuthResponse>>('/auth/register/student', payload);
     return res.data;
   },
   registerRecruiter: async (data: any) => {
-    const res = await api.post<ApiResponse<AuthResponse>>('/auth/register/recruiter', data);
+    const payload = {
+      ...data,
+      role: 'RECRUITER',
+      name: data.name || (data.email ? data.email.split('@')[0] : 'Recruiter'),
+    };
+    const res = await api.post<ApiResponse<AuthResponse>>('/auth/register/recruiter', payload);
     return res.data;
   },
+
   logout: async () => {
     const res = await api.post<ApiResponse<string>>('/auth/logout');
     localStorage.removeItem('camflow_token');
@@ -104,6 +115,14 @@ export const profileApi = {
   },
   updateRecruiter: async (profile: RecruiterProfile) => {
     const res = await api.put<ApiResponse<any>>('/profile/recruiter', profile);
+    return res.data;
+  },
+  getAllStudents: async () => {
+    const res = await api.get<ApiResponse<StudentProfile[]>>('/profile/students/all');
+    return res.data;
+  },
+  getStudentById: async (id: string) => {
+    const res = await api.get<ApiResponse<StudentProfile>>(`/profile/students/${id}`);
     return res.data;
   },
 };
@@ -194,6 +213,90 @@ export const auditApi = {
     return res.data;
   },
 };
+
+export const studentApi = {
+  getDashboard: async () => {
+    const res = await api.get<ApiResponse<import('../types').StudentDashboardData>>('/student/dashboard');
+    return res.data;
+  },
+  getJobs: async () => {
+    const res = await api.get<ApiResponse<Job[]>>('/student/jobs');
+    return res.data;
+  },
+  getJobById: async (jobId: string) => {
+    const res = await api.get<ApiResponse<Job>>(`/student/jobs/${jobId}`);
+    return res.data;
+  },
+  checkEligibility: async (jobId: string) => {
+    const res = await api.get<ApiResponse<import('../types').EligibilityResult>>(`/student/jobs/${jobId}/eligibility`);
+    return res.data;
+  },
+  getRecommendedJobs: async () => {
+    const res = await api.get<ApiResponse<Job[]>>('/student/recommended-jobs');
+    return res.data;
+  },
+  applyForJob: async (jobId: string, request?: { resumeId?: string; resumeLink?: string; portfolioReference?: string }) => {
+    const res = await api.post<ApiResponse<import('../types').JobApplication>>(`/student/jobs/${jobId}/apply`, request || {});
+    return res.data;
+  },
+  getMyApplications: async () => {
+    const res = await api.get<ApiResponse<import('../types').JobApplication[]>>('/student/applications');
+    return res.data;
+  },
+  getApplicationById: async (applicationId: string) => {
+    const res = await api.get<ApiResponse<import('../types').JobApplication>>(`/student/applications/${applicationId}`);
+    return res.data;
+  },
+  withdrawApplication: async (applicationId: string) => {
+    const res = await api.post<ApiResponse<import('../types').JobApplication>>(`/student/applications/${applicationId}/withdraw`);
+    return res.data;
+  },
+  getSavedJobs: async () => {
+    const res = await api.get<ApiResponse<Job[]>>('/student/saved-jobs');
+    return res.data;
+  },
+  saveJob: async (jobId: string) => {
+    const res = await api.post<ApiResponse<StudentProfile>>(`/student/saved-jobs/${jobId}`);
+    return res.data;
+  },
+  unsaveJob: async (jobId: string) => {
+    const res = await api.delete<ApiResponse<StudentProfile>>(`/student/saved-jobs/${jobId}`);
+    return res.data;
+  },
+  getSkills: async () => {
+    const res = await api.get<ApiResponse<string[]>>('/student/skills');
+    return res.data;
+  },
+  updateSkills: async (skills: string[]) => {
+    const res = await api.put<ApiResponse<StudentProfile>>('/student/skills', skills);
+    return res.data;
+  },
+  getDrives: async () => {
+    const res = await api.get<ApiResponse<PlacementDrive[]>>('/student/drives');
+    return res.data;
+  },
+  getPlacementStatus: async () => {
+    const res = await api.get<ApiResponse<import('../types').PlacementStatusData>>('/student/placement-status');
+    return res.data;
+  },
+  getNotifications: async () => {
+    const res = await api.get<ApiResponse<NotificationItem[]>>('/student/notifications');
+    return res.data;
+  },
+  markNotificationRead: async (id: string) => {
+    const res = await api.put<ApiResponse<void>>(`/student/notifications/${id}/read`);
+    return res.data;
+  },
+  addResume: async (resume: { title: string; url: string; role?: string; isDefault?: boolean }) => {
+    const res = await api.post<ApiResponse<StudentProfile>>('/student/resumes', resume);
+    return res.data;
+  },
+  deleteResume: async (resumeId: string) => {
+    const res = await api.delete<ApiResponse<StudentProfile>>(`/student/resumes/${resumeId}`);
+    return res.data;
+  },
+};
+
 
 export const orgAdminApi = {
   getDashboard: async () => {
@@ -335,4 +438,72 @@ export const managerDashboardApi = {
   },
 };
 
+export const managerDriveApi = {
+  getDrives: async () => {
+    const res = await api.get<ApiResponse<import('../types').PlacementDrive[]>>('/org-manager/drives');
+    return res.data;
+  },
+  updateDriveStatus: async (driveId: string, status: string) => {
+    const res = await api.put<ApiResponse<import('../types').PlacementDrive>>(`/org-manager/drives/${driveId}/status`, { status });
+    return res.data;
+  },
+};
+
+export const jobApplicationApi = {
+  getApplications: async () => {
+    const res = await api.get<ApiResponse<import('../types').JobApplication[]>>('/org-manager/applications');
+    return res.data;
+  },
+  updateStage: async (id: string, stage: string) => {
+    const res = await api.put<ApiResponse<import('../types').JobApplication>>(`/org-manager/applications/${id}/stage`, { stage });
+    return res.data;
+  },
+};
+
+
+export const memberApi = {
+  getDashboard: async () => {
+    const res = await api.get<ApiResponse<import('../types').MemberDashboardDto>>('/org-member/dashboard');
+    return res.data;
+  },
+  getJobs: async () => {
+    const res = await api.get<ApiResponse<Job[]>>('/org-member/jobs');
+    return res.data;
+  },
+  createJob: async (job: Partial<Job>) => {
+    const res = await api.post<ApiResponse<Job>>('/org-member/jobs', job);
+    return res.data;
+  },
+  forwardJob: async (id: string) => {
+    const res = await api.post<ApiResponse<Job>>(`/org-member/jobs/${id}/forward`);
+    return res.data;
+  },
+  deleteJob: async (id: string) => {
+    const res = await api.delete<ApiResponse<void>>(`/org-member/jobs/${id}`);
+    return res.data;
+  },
+  getCompanies: async () => {
+    const res = await api.get<ApiResponse<Company[]>>('/org-member/companies');
+    return res.data;
+  },
+  createCompany: async (company: Partial<Company>) => {
+    const res = await api.post<ApiResponse<Company>>('/org-member/companies', company);
+    return res.data;
+  },
+  getApplications: async () => {
+    const res = await api.get<ApiResponse<import('../types').JobApplication[]>>('/org-member/applications');
+    return res.data;
+  },
+  getDrives: async () => {
+    const res = await api.get<ApiResponse<PlacementDrive[]>>('/org-member/drives');
+    return res.data;
+  },
+  getStudents: async () => {
+    const res = await api.get<ApiResponse<import('../types').StudentProfile[]>>('/org-member/students');
+    return res.data;
+  },
+};
+
 export default api;
+
+
