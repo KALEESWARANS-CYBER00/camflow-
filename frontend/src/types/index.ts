@@ -28,13 +28,17 @@ export interface StudentProfile {
   organizationId?: string;
   rollNumber?: string;
   name?: string;
+  fullName?: string;
   department?: string;
   graduationYear?: number;
   email?: string;
   mobileNumber?: string;
   ugCgpa?: number;
+  cgpa?: number;
+  activeBacklogs?: number;
   sslcPercentage?: number;
   hscPercentage?: number;
+  academicDetails?: any;
   gender?: string;
   hostelOrDayScholar?: string;
   pgCgpa?: number;
@@ -53,179 +57,25 @@ export interface StudentProfile {
   savedJobIds?: string[];
 }
 
-
-export interface ResumeItem {
-  id: string;
-  title: string;
-  url: string;
-  role?: string;
-  isDefault?: boolean;
-  createdAt?: string;
-}
-
-export interface StudentDashboardData {
-  profileCompletion: ProfileCompletionResult;
-  totalEligibleJobs: number;
-  totalAppliedJobs: number;
-  shortlistedCount: number;
-  interviewCount: number;
-  selectedCount: number;
-  placedCount: number;
-  recommendedJobs: Job[];
-  recentApplications: JobApplication[];
-}
-
-export interface PlacementStatusData {
-  status: 'PLACED' | 'IN_PROCESS' | 'NOT_PLACED';
-  companyName?: string;
-  jobTitle?: string;
-  ctcLpa?: number;
-  placedAt?: string;
-  activeApplications: JobApplication[];
-}
-
-export interface EligibilityResult {
-  eligible: boolean;
-  reasons: string[];
-}
-
-
-export interface AdminProfile {
-  id?: string;
-  userId?: string;
-  organizationId?: string;
-  name?: string;
-  email?: string;
-  mobileNumber?: string;
-  photoLink?: string;
-  designation?: string;
-  bio?: string;
-  linkedin?: string;
-}
-
-export interface ManagerProfile {
-  id?: string;
-  userId?: string;
-  organizationId?: string;
-  name?: string;
-  email?: string;
-  mobileNumber?: string;
-  role?: string;
-  photoLink?: string;
-  designation?: string;
-  bio?: string;
-  linkedin?: string;
-}
-
-export interface MemberProfile {
-  id?: string;
-  userId?: string;
-  organizationId?: string;
-  name?: string;
-  email?: string;
-  mobileNumber?: string;
-  role?: string;
-  assignedManagerId?: string;
-  photoLink?: string;
-  designation?: string;
-  bio?: string;
-  linkedin?: string;
-}
-
-export interface RecruiterProfile {
-  id?: string;
-  userId?: string;
-  name?: string;
-  email?: string;
-  mobileNumber?: string;
-  designation?: string;
-  company?: string;
-  role?: string;
-  photoLink?: string;
-  linkedin?: string;
-  bio?: string;
-}
-
-export interface Organization {
-  id?: string;
-  collegeName: string;
-  organizationName: string;
-  campusName?: string;
-  campusAddress?: string;
-  website?: string;
-  contactEmail?: string;
-  contactPhone?: string;
-  departments?: string[];
-  programs?: string[];
-  graduationBatches?: string[];
-  createdBy?: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface Department {
-  id: string;
-  organizationId: string;
-  facultyName: string;
-  departmentName: string;
-  code: string;
-  active: boolean;
-}
-
-export interface Program {
-  id?: string;
-  organizationId?: string;
-  departmentId?: string;
-  departmentName: string;
-  programName: string;
-  degree: string;
-  durationYears: number;
-  graduationYear: number;
-  active?: boolean;
-}
-
-export interface AccessRequest {
-  id: string;
-  organizationId: string;
-  campusId?: string;
-  studentName: string;
-  email: string;
-  rollNumber: string;
-  department: string;
-  status: 'PENDING' | 'APPROVED' | 'REJECTED';
-  requestedAt: string;
-  reviewedAt?: string;
-  reviewedBy?: string;
-}
-
-export interface Company {
-  id: string;
-  organizationId: string;
-  companyName: string;
-  industry: string;
-  website: string;
-  contactEmail: string;
-  contactPhone: string;
-  location: string;
-  status: 'COLD' | 'WARM' | 'HARD' | 'DRIVE_COMPLETED';
-  createdByName?: string;
-  createdByRole?: string;
-  createdAt?: string;
-}
-
 export interface Job {
   id: string;
-  organizationId: string;
-  companyId: string;
-  companyName: string;
-  jobTitle: string;
-  jobDescription: string;
-  location: string;
-  ctcLpa: number;
-  eligibleDepartments: string[];
-  eligibleGraduationYears: number[];
-  minCgpa: number;
-  status: 'DRAFT' | 'OPEN' | 'FORWARDED' | 'CLOSED';
+  organizationId?: string;
+  companyId?: string;
+  companyName?: string;
+  jobTitle?: string;
+  title?: string;
+  jobDescription?: string;
+  description?: string;
+  location?: string;
+  ctcLpa?: number;
+  ctc?: number;
+  deadline?: string;
+  eligibleDepartments?: string[];
+  eligibleGraduationYears?: number[];
+  minCgpa?: number;
+  eligibilityCriteria?: any;
+  hiringRounds?: any[];
+  status?: string;
   applicationsCount?: number;
   createdByName?: string;
   createdAt?: string;
@@ -233,15 +83,17 @@ export interface Job {
 
 export interface PlacementDrive {
   id: string;
-  organizationId: string;
+  organizationId?: string;
   campusId?: string;
-  companyId: string;
-  companyName: string;
-  jobId: string;
-  jobTitle: string;
-  driveDate: string;
-  venue: string;
-  status: 'SCHEDULED' | 'IN_PROGRESS' | 'DRIVE_COMPLETED' | 'CANCELLED';
+  companyId?: string;
+  companyName?: string;
+  jobId?: string;
+  jobTitle?: string;
+  driveDate?: string;
+  startTime?: string;
+  endTime?: string;
+  venue?: string;
+  status?: string;
   totalApplicants?: number;
   shortlistedCount?: number;
   selectedCount?: number;
