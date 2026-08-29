@@ -38,8 +38,8 @@ public class SecurityConfig {
                         .requestMatchers("/org-admin/**").hasAuthority("ROLE_ORG_ADMIN")
                         .requestMatchers("/org-manager/**").hasAnyAuthority("ROLE_ORG_ADMIN", "ROLE_ORG_MANAGER")
                         .requestMatchers("/org-member/**").hasAnyAuthority("ROLE_ORG_ADMIN", "ROLE_ORG_MANAGER", "ROLE_ORG_MEMBER")
-                        .requestMatchers("/student/**").hasAuthority("ROLE_STUDENT")
-                        .requestMatchers("/recruiter/**").hasAuthority("ROLE_RECRUITER")
+                        .requestMatchers("/student/**", "/api/student/**").hasAuthority("ROLE_STUDENT")
+                        .requestMatchers("/recruiter/**", "/api/recruiter/**").hasAuthority("ROLE_RECRUITER")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
