@@ -6,11 +6,13 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   completion: ProfileCompletionResult | null;
+  profileCompletion: ProfileCompletionResult | null;
   loading: boolean;
-  login: (token: string, user: User, completion?: ProfileCompletionResult) => void;
+  login: (email: string, password: string) => Promise<{ success: boolean; redirectUrl?: string; error?: any }>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   getDashboardRoute: () => string;
+  getProfileRoute: () => string;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -25,20 +27,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const initAuth = async () => {
       if (token) {
         try {
-          const profileData = await profileApi.getProfile();
-          if (profileData.success && profileData.data) {
-            const meRes = await authApi.getMe();
-            if (meRes.success && meRes.data) {
-              setUser({
-                id: meRes.data.userId,
-                email: meRes.data.email,
-                role: meRes.data.role as UserRole,
-                organizationId: meRes.data.organizationId,
-                accountStatus: 'ACTIVE',
-                emailVerified: true,
-              });
+          const meRes = await authApi.getMe();
+          if (meRes.success && meRes.data) {
+            setUser({
+              id: meRes.data.userId || meRes.data.id,
+              email: meRes.data.email,
+              role: meRes.data.role as UserRole,
+              organizationId: meRes.data.organizationId,
+              accountStatus: meRes.data.accountStatus || 'ACTIVE',
+              emailVerified: meRes.data.emailVerified ?? true,
+            });
+
+            try {
+              const profileData = await profileApi.getProfile();
+              if (profileData.success && profileData.data) {
+                setCompletion(profileData.data.completion);
+              }
+            } catch (pErr) {
+              console.warn('Profile completion load deferred:', pErr);
             }
-            setCompletion(profileData.data.completion);
+          } else {
+            throw new Error('Failed to retrieve current user context');
           }
         } catch (err) {
           console.error('Session restoration failed:', err);
@@ -53,18 +62,45 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     initAuth();
   }, [token]);
 
-  const login = (newToken: string, newUser: User, newCompletion?: ProfileCompletionResult) => {
-    localStorage.setItem('camflow_token', newToken);
-    setToken(newToken);
-    setUser(newUser);
-    if (newCompletion) setCompletion(newCompletion);
+  const handleLogin = async (email: string, password: string) => {
+    try {
+      const res = await authApi.login({ email, password });
+      if (res.success && res.data) {
+        const userRole = res.data.user.role as UserRole;
+        localStorage.setItem('camflow_token', res.data.token);
+        setToken(res.data.token);
+        setUser({
+          id: res.data.user.id || (res.data.user as any).userId,
+          email: res.data.user.email,
+          role: userRole,
+          organizationId: res.data.user.organizationId,
+          accountStatus: res.data.user.accountStatus || 'ACTIVE',
+          emailVerified: true,
+        });
+        if (res.data.profileCompletion) setCompletion(res.data.profileCompletion);
+
+        let redirectUrl = '/login';
+        switch (userRole) {
+          case 'STUDENT': redirectUrl = '/student/dashboard'; break;
+          case 'ORG_ADMIN': redirectUrl = '/org-admin/dashboard'; break;
+          case 'ORG_MANAGER': redirectUrl = '/org-manager/dashboard'; break;
+          case 'ORG_MEMBER': redirectUrl = '/org-member/dashboard'; break;
+          case 'RECRUITER': redirectUrl = '/recruiter/dashboard'; break;
+        }
+
+        return { success: true, redirectUrl };
+      }
+      return { success: false, error: res.error };
+    } catch (err: any) {
+      return { success: false, error: err.response?.data?.error || { message: 'Authentication failed' } };
+    }
   };
 
   const logout = async () => {
     try {
       await authApi.logout();
     } catch (e) {
-      // ignore error
+      // ignore
     } finally {
       localStorage.removeItem('camflow_token');
       setToken(null);
@@ -88,18 +124,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const getDashboardRoute = () => {
     if (!user) return '/login';
     switch (user.role) {
-      case 'STUDENT':
-        return '/student/dashboard';
-      case 'ORG_ADMIN':
-        return '/org-admin/dashboard';
-      case 'ORG_MANAGER':
-        return '/org-manager/dashboard';
-      case 'ORG_MEMBER':
-        return '/org-member/dashboard';
-      case 'RECRUITER':
-        return '/recruiter/dashboard';
-      default:
-        return '/login';
+      case 'STUDENT': return '/student/dashboard';
+      case 'ORG_ADMIN': return '/org-admin/dashboard';
+      case 'ORG_MANAGER': return '/org-manager/dashboard';
+      case 'ORG_MEMBER': return '/org-member/dashboard';
+      case 'RECRUITER': return '/recruiter/dashboard';
+      default: return '/login';
+    }
+  };
+
+  const getProfileRoute = () => {
+    if (!user) return '/login';
+    switch (user.role) {
+      case 'STUDENT': return '/student/profile';
+      case 'ORG_ADMIN': return '/org-admin/profile';
+      case 'ORG_MANAGER': return '/org-manager/profile';
+      case 'ORG_MEMBER': return '/org-member/profile';
+      case 'RECRUITER': return '/recruiter/profile';
+      default: return '/login';
     }
   };
 
@@ -109,11 +151,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         token,
         completion,
+        profileCompletion: completion,
         loading,
-        login,
+        login: handleLogin,
         logout,
         refreshProfile,
         getDashboardRoute,
+        getProfileRoute,
       }}
     >
       {children}
