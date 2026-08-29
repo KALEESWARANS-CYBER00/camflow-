@@ -69,6 +69,26 @@ public class StudentProfile {
     private String selfIntroLink;
     private String photoLink;
 
+    @Builder.Default
+    private String placementStatus = "UNPLACED"; // UNPLACED, PLACED, OFFERED
+    
+    @Builder.Default
+    private Integer activeBacklogs = 0;
+
+    @Builder.Default
+    private Integer historyOfBacklogs = 0;
+
+    private List<String> projects;
+
+    public String getRollNo() { return rollNumber; }
+    public void setRollNo(String rollNo) { this.rollNumber = rollNo; }
+    public Double getHslcPercentage() { return hscPercentage; }
+    public void setHslcPercentage(Double val) { this.hscPercentage = val; }
+    public String getResidenceType() { return hostelOrDayScholar; }
+    public void setResidenceType(String val) { this.hostelOrDayScholar = val; }
+    public String getPlacedStatus() { return placementStatus; }
+    public void setPlacedStatus(String val) { this.placementStatus = val; }
+
     @CreatedDate
     private LocalDateTime createdAt;
 
