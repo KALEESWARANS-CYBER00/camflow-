@@ -42,7 +42,8 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
 
-        if (currentUser.getOrganizationId() != null && !currentUser.getOrganizationId().equals(user.getOrganizationId())) {
+        if (currentUser.getOrganizationId() != null
+                && !currentUser.getOrganizationId().equals(user.getOrganizationId())) {
             throw new AccessDeniedException("Multi-tenant restriction: Access denied");
         }
 
@@ -50,7 +51,8 @@ public class UserService {
     }
 
     @Transactional
-    public UserDto createManager(String name, String email, String rawPassword, String mobile, String designation, User currentUser) {
+    public UserDto createManager(String name, String email, String rawPassword, String mobile, String designation,
+            User currentUser) {
         if (currentUser.getRole() != UserRole.ORG_ADMIN) {
             throw new AccessDeniedException("Only ORG_ADMIN can create manager accounts");
         }
@@ -91,7 +93,8 @@ public class UserService {
     }
 
     @Transactional
-    public UserDto createMember(String name, String email, String rawPassword, String mobile, String assignedManagerId, User currentUser) {
+    public UserDto createMember(String name, String email, String rawPassword, String mobile, String assignedManagerId,
+            User currentUser) {
         if (currentUser.getRole() != UserRole.ORG_ADMIN && currentUser.getRole() != UserRole.ORG_MANAGER) {
             throw new AccessDeniedException("Only ORG_ADMIN or ORG_MANAGER can create member accounts");
         }
@@ -148,7 +151,8 @@ public class UserService {
         MemberProfile updated = memberProfileRepository.save(memberProfile);
 
         auditLogService.logEvent(currentUser.getId(), currentUser.getEmail(), currentUser.getOrganizationId(),
-                "MEMBER_ASSIGNED", "MEMBER_PROFILE", memberProfile.getId(), "Assigned member " + memberUserId + " to manager " + managerUserId);
+                "MEMBER_ASSIGNED", "MEMBER_PROFILE", memberProfile.getId(),
+                "Assigned member " + memberUserId + " to manager " + managerUserId);
 
         return updated;
     }
@@ -168,7 +172,8 @@ public class UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + targetUserId));
 
         if (!currentUser.getOrganizationId().equals(targetUser.getOrganizationId())) {
-            throw new AccessDeniedException("Multi-tenant restriction: Cannot modify role of user in another organization");
+            throw new AccessDeniedException(
+                    "Multi-tenant restriction: Cannot modify role of user in another organization");
         }
 
         UserRole oldRole = targetUser.getRole();
@@ -176,12 +181,20 @@ public class UserService {
         User saved = userRepository.save(targetUser);
 
         auditLogService.logEvent(currentUser.getId(), currentUser.getEmail(), currentUser.getOrganizationId(),
-                "ROLE_CHANGED", "USER", targetUserId, "Changed role of " + targetUser.getEmail() + " from " + oldRole + " to " + newRole);
+                "ROLE_CHANGED", "USER", targetUserId,
+                "Changed role of " + targetUser.getEmail() + " from " + oldRole + " to " + newRole);
 
         return mapToUserDto(saved);
     }
 
     public UserDto mapToUserDto(User user) {
+        String managerId = null;
+        if (user.getRole() == UserRole.ORG_MEMBER) {
+            managerId = memberProfileRepository.findByUserId(user.getId())
+                    .map(MemberProfile::getAssignedManagerId)
+                    .orElse(null);
+        }
+
         return UserDto.builder()
                 .id(user.getId())
                 .email(user.getEmail())
@@ -189,6 +202,7 @@ public class UserService {
                 .organizationId(user.getOrganizationId())
                 .campusId(user.getCampusId())
                 .profileId(user.getProfileId())
+                .assignedManagerId(managerId)
                 .accountStatus(user.getAccountStatus())
                 .emailVerified(user.isEmailVerified())
                 .createdAt(user.getCreatedAt())
