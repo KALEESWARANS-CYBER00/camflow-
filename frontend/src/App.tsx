@@ -16,6 +16,15 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { StudentDashboard } from './pages/StudentDashboard';
 import { StudentProfilePage } from './pages/StudentProfilePage';
 import { StudentEditProfilePage } from './pages/StudentEditProfilePage';
+import { StudentJobsPage } from './pages/StudentJobsPage';
+import { StudentApplicationsPage } from './pages/StudentApplicationsPage';
+import { StudentRecommendedJobsPage } from './pages/StudentRecommendedJobsPage';
+import { StudentSavedJobsPage } from './pages/StudentSavedJobsPage';
+import { StudentDrivesPage } from './pages/StudentDrivesPage';
+import { StudentPlacementStatusPage } from './pages/StudentPlacementStatusPage';
+import { StudentSkillsPage } from './pages/StudentSkillsPage';
+import { StudentResumePage } from './pages/StudentResumePage';
+import { StudentNotificationsPage } from './pages/StudentNotificationsPage';
 
 // Admin Pages
 import { AdminDashboard } from './pages/AdminDashboard';
@@ -48,6 +57,15 @@ import { ManagerReportsPage } from './pages/ManagerReportsPage';
 import { MemberDashboard } from './pages/MemberDashboard';
 import { MemberProfilePage } from './pages/MemberProfilePage';
 import { MemberEditProfilePage } from './pages/MemberEditProfilePage';
+import { MemberJobsPage } from './pages/MemberJobsPage';
+import { MemberApplicationsPage } from './pages/MemberApplicationsPage';
+import { MemberCompaniesPage } from './pages/MemberCompaniesPage';
+import { MemberDrivesPage } from './pages/MemberDrivesPage';
+import { MemberStudentsPage } from './pages/MemberStudentsPage';
+import { MemberNotificationsPage } from './pages/MemberNotificationsPage';
+import { MemberReportsPage } from './pages/MemberReportsPage';
+import { MemberConversationsPage } from './pages/MemberConversationsPage';
+
 
 // Recruiter Pages
 import { RecruiterDashboard } from './pages/RecruiterDashboard';
@@ -82,9 +100,21 @@ const AppLayout: React.FC = () => {
           {/* Student Routes */}
           <Route element={<ProtectedRoute allowedRoles={['STUDENT']} />}>
             <Route path="/student/dashboard" element={<StudentDashboard />} />
+            <Route path="/student/jobs" element={<StudentJobsPage />} />
+            <Route path="/student/applications" element={<StudentApplicationsPage />} />
             <Route path="/student/profile" element={<StudentProfilePage />} />
             <Route path="/student/profile/edit" element={<StudentEditProfilePage />} />
+            <Route path="/student/recommended-jobs" element={<StudentRecommendedJobsPage />} />
+            <Route path="/student/saved-jobs" element={<StudentSavedJobsPage />} />
+            <Route path="/student/drives" element={<StudentDrivesPage />} />
+            <Route path="/student/placement-status" element={<StudentPlacementStatusPage />} />
+            <Route path="/student/skills" element={<StudentSkillsPage />} />
+            <Route path="/student/profile/skills" element={<StudentSkillsPage />} />
+            <Route path="/student/resume" element={<StudentResumePage />} />
+            <Route path="/student/profile/resume" element={<StudentResumePage />} />
+            <Route path="/student/notifications" element={<StudentNotificationsPage />} />
           </Route>
+
 
           {/* Org Admin Routes */}
           <Route element={<ProtectedRoute allowedRoles={['ORG_ADMIN']} />}>
@@ -122,10 +152,28 @@ const AppLayout: React.FC = () => {
 
           {/* Org Member Routes */}
           <Route element={<ProtectedRoute allowedRoles={['ORG_MEMBER']} />}>
-            <Route path="/org-member/dashboard" element={<MemberDashboard />} />
-            <Route path="/org-member/profile" element={<MemberProfilePage />} />
-            <Route path="/org-member/profile/edit" element={<MemberEditProfilePage />} />
+            <Route path="/org-member/dashboard"                     element={<MemberDashboard />} />
+            <Route path="/org-member/profile"                       element={<MemberProfilePage />} />
+            <Route path="/org-member/profile/edit"                  element={<MemberEditProfilePage />} />
+            <Route path="/org-member/companies"                     element={<MemberCompaniesPage />} />
+            <Route path="/org-member/companies/:companyId"          element={<MemberCompaniesPage />} />
+            <Route path="/org-member/jobs"                          element={<MemberJobsPage />} />
+            <Route path="/org-member/jobs/create"                   element={<MemberJobsPage />} />
+            <Route path="/org-member/jobs/:jobId"                   element={<MemberJobsPage />} />
+            <Route path="/org-member/jobs/:jobId/edit"              element={<MemberJobsPage />} />
+            <Route path="/org-member/applications"                  element={<MemberApplicationsPage />} />
+            <Route path="/org-member/applications/:applicationId"   element={<MemberApplicationsPage />} />
+            <Route path="/org-member/drives"                        element={<MemberDrivesPage />} />
+            <Route path="/org-member/drives/:driveId"               element={<MemberDrivesPage />} />
+            <Route path="/org-member/students"                      element={<MemberStudentsPage />} />
+            <Route path="/org-member/students/:studentId"           element={<MemberStudentsPage />} />
+            <Route path="/org-member/conversations"                 element={<MemberConversationsPage />} />
+            <Route path="/org-member/conversations/:conversationId" element={<MemberConversationsPage />} />
+            <Route path="/org-member/notifications"                 element={<MemberNotificationsPage />} />
+            <Route path="/org-member/reports"                       element={<MemberReportsPage />} />
+            <Route path="/org-member/activity"                      element={<MemberActivityPage />} />
           </Route>
+
 
           {/* Recruiter Routes */}
           <Route element={<ProtectedRoute allowedRoles={['RECRUITER']} />}>
