@@ -48,6 +48,7 @@ public class DataSeeder implements CommandLineRunner {
     private final JobRepository jobRepository;
     private final PlacementDriveRepository driveRepository;
     private final NotificationRepository notificationRepository;
+    private final JobApplicationRepository jobApplicationRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -424,5 +425,58 @@ public class DataSeeder implements CommandLineRunner {
                 .read(false)
                 .build();
         notificationRepository.save(n1);
+
+        // Seed Sample Applications
+        if (jobApplicationRepository.count() == 0) {
+            JobApplication app1 = JobApplication.builder()
+                    .organizationId(orgId)
+                    .jobId(j1.getId())
+                    .companyId(c1.getId())
+                    .companyName("Nexus Tech Innovations")
+                    .jobTitle("Associate Software Development Engineer (SDE-1)")
+                    .studentName("Ananya Sharma")
+                    .rollNumber("22CS104")
+                    .department("Department of Computer Science & Engineering")
+                    .cgpa(8.92)
+                    .email("ananya.sharma@rgu.ac.in")
+                    .mobileNumber("+91 9876501234")
+                    .atsScore(94)
+                    .stage("SHORTLISTED")
+                    .build();
+
+            JobApplication app2 = JobApplication.builder()
+                    .organizationId(orgId)
+                    .jobId(j1.getId())
+                    .companyId(c1.getId())
+                    .companyName("Nexus Tech Innovations")
+                    .jobTitle("Associate Software Development Engineer (SDE-1)")
+                    .studentName("Karthik Raja")
+                    .rollNumber("22IT045")
+                    .department("Department of Computer Science & Engineering")
+                    .cgpa(8.45)
+                    .email("karthik.raja@rgu.ac.in")
+                    .mobileNumber("+91 9876505678")
+                    .atsScore(88)
+                    .stage("INTERVIEW_SCHEDULED")
+                    .build();
+
+            JobApplication app3 = JobApplication.builder()
+                    .organizationId(orgId)
+                    .jobId(j1.getId())
+                    .companyId(c2.getId())
+                    .companyName("Zeta Financial Analytics")
+                    .jobTitle("FinTech Analyst")
+                    .studentName("Priya Venkatesh")
+                    .rollNumber("22CS210")
+                    .department("Department of Management")
+                    .cgpa(9.15)
+                    .email("priya.venkatesh@rgu.ac.in")
+                    .mobileNumber("+91 9876509012")
+                    .atsScore(96)
+                    .stage("SELECTED")
+                    .build();
+
+            jobApplicationRepository.saveAll(List.of(app1, app2, app3));
+        }
     }
 }
