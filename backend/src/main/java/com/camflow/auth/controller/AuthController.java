@@ -25,6 +25,25 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.success("User registered successfully", response));
     }
 
+    @PostMapping("/register/student")
+    public ResponseEntity<ApiResponse<AuthResponse>> registerStudent(@Valid @RequestBody RegisterRequest request) {
+        if (request.getRole() == null) {
+            request.setRole(com.camflow.common.enums.UserRole.STUDENT);
+        }
+        AuthResponse response = authService.register(request);
+        return ResponseEntity.ok(ApiResponse.success("Student registered successfully", response));
+    }
+
+    @PostMapping("/register/recruiter")
+    public ResponseEntity<ApiResponse<AuthResponse>> registerRecruiter(@Valid @RequestBody RegisterRequest request) {
+        if (request.getRole() == null) {
+            request.setRole(com.camflow.common.enums.UserRole.RECRUITER);
+        }
+        AuthResponse response = authService.register(request);
+        return ResponseEntity.ok(ApiResponse.success("Recruiter registered successfully", response));
+    }
+
+
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
         AuthResponse response = authService.login(request);
