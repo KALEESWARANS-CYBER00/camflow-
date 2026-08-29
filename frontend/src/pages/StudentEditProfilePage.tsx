@@ -1,28 +1,43 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { profileApi } from '../services/api';
+import { profileApi, departmentApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { StudentProfile } from '../types';
-import { Save, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { StudentProfile, Department } from '../types';
+import { Save, ArrowLeft } from 'lucide-react';
 
 export const StudentEditProfilePage: React.FC = () => {
   const [formData, setFormData] = useState<StudentProfile>({});
+  const [departments, setDepartments] = useState<Department[]>([]);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const { refreshProfile } = useAuth();
+  const { user, refreshProfile } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    profileApi.getProfile().then((res) => {
-      if (res.success && res.data) {
-        setFormData(res.data.profile || {});
+    const loadData = async () => {
+      try {
+        const profRes = await profileApi.getProfile();
+        if (profRes.success && profRes.data) {
+          setFormData(profRes.data.profile || {});
+        }
+
+        if (user?.organizationId) {
+          const deptRes = await departmentApi.getActiveDepartments(user.organizationId);
+          if (deptRes.success && deptRes.data) {
+            setDepartments(deptRes.data);
+          }
+        }
+      } catch (err) {
+        console.error('Error loading student profile data', err);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
-    });
-  }, []);
+    };
+    loadData();
+  }, [user]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
@@ -76,7 +91,7 @@ export const StudentEditProfilePage: React.FC = () => {
           {/* Required Fields Section */}
           <div className="card">
             <div className="card-header">
-              <h3 className="card-title" style={{ color: '#60a5fa' }}>Mandatory Fields</h3>
+              <h3 className="card-title" style={{ color: 'var(--camflow-ochre)' }}>Mandatory Fields</h3>
             </div>
 
             <div className="form-group">
@@ -112,11 +127,16 @@ export const StudentEditProfilePage: React.FC = () => {
                 onChange={handleChange}
                 required
               >
-                <option value="Computer Science & Engineering">Computer Science & Eng</option>
-                <option value="Information Technology">Information Technology</option>
-                <option value="Electronics & Communication">Electronics & Comm</option>
-                <option value="Electrical & Electronics">Electrical & Electronics</option>
-                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                <option value="">Select RGU Department</option>
+                {departments.map((dept) => (
+                  <option key={dept.id} value={dept.departmentName}>
+                    {dept.departmentName} ({dept.code})
+                  </option>
+                ))}
+                {/* Fallback if list is empty */}
+                {departments.length === 0 && (
+                  <option value="Department of Computer Science & Engineering">Department of Computer Science & Engineering</option>
+                )}
               </select>
             </div>
 
