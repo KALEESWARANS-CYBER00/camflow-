@@ -1,34 +1,5 @@
-# server:
-#   port: 8080
-#   servlet:
-#     context-path: /
-
-# spring:
-#   application:
-#     name: camflow-backend
-#   data:
-#     mongodb:
-#       uri: ${MONGODB_URI:mongodb://localhost:27018/camflow}
-#       database: ${MONGODB_DATABASE:camflow}
-#       auto-index-creation: true
-
-# camflow:
-#   jwt:
-#     secret: 404E635266556A586E3272357538782F413F4428472B4B6250655368566D597133743677397A24432646294A404D635166546A576E5A7234753778214125442A
-#     expiration-ms: 86400000 # 24 hours
-#   cors:
-#     allowed-origins: "http://localhost:5173,http://localhost:3000"
-#     allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
-#     allowed-headers: "*"
-#     allow-credentials: true
-
-# logging:
-#   level:
-#     root: INFO
-#     com.camflow: DEBUG
-#     org.springframework.data.mongodb.core.MongoTemplate: DEBUG
 server:
-  port: 8080
+  port: ${PORT:8080}
   servlet:
     context-path: /
 
@@ -56,5 +27,5 @@ camflow:
 logging:
   level:
     root: INFO
-    com.camflow: DEBUG
+    com.camflow: INFO
     org.springframework.data.mongodb.core.MongoTemplate: INFO
