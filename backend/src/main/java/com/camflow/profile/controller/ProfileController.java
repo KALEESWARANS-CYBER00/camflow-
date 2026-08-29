@@ -37,6 +37,27 @@ public class ProfileController {
         return ResponseEntity.ok(ApiResponse.success(completion));
     }
 
+    @GetMapping("/student/{studentId}")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getStudentProfileById(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable String studentId) {
+        User user = getUserFromPrincipal(principal);
+        Map<String, Object> profileData = profileService.getStudentProfileById(user, studentId);
+        return ResponseEntity.ok(ApiResponse.success(profileData));
+    }
+
+    @GetMapping("/students")
+    public ResponseEntity<ApiResponse<java.util.List<StudentProfile>>> getStudentsForOrg(
+            @AuthenticationPrincipal UserPrincipal principal) {
+        User user = getUserFromPrincipal(principal);
+        if (user.getRole() != com.camflow.common.enums.UserRole.ORG_ADMIN &&
+            user.getRole() != com.camflow.common.enums.UserRole.ORG_MANAGER) {
+            throw new com.camflow.common.exception.CustomExceptions.AccessDeniedException("Only ORG_ADMIN or ORG_MANAGER can view organization students.");
+        }
+        java.util.List<StudentProfile> students = profileService.getStudentsForOrg(user.getOrganizationId());
+        return ResponseEntity.ok(ApiResponse.success(students));
+    }
+
     @PutMapping("/student")
     public ResponseEntity<ApiResponse<Map<String, Object>>> updateStudentProfile(
             @AuthenticationPrincipal UserPrincipal principal,
