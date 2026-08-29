@@ -20,6 +20,7 @@ public class UserDto {
     private String organizationId;
     private String campusId;
     private String profileId;
+    private String assignedManagerId;
     private AccountStatus accountStatus;
     private boolean emailVerified;
     private LocalDateTime createdAt;
