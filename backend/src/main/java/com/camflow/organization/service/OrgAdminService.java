@@ -249,6 +249,11 @@ public class OrgAdminService {
         private int invalidRows;
         private List<String> errors;
         private List<StudentImportRow> validStudents;
+
+        public int getCreated() { return validRows; }
+        public int getUpdated() { return duplicateRows; }
+        public int getDuplicates() { return duplicateRows; }
+        public int getFailed() { return invalidRows; }
     }
 
     public StudentImportPreview previewImport(List<StudentImportRow> rows, User adminUser) {
