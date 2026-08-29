@@ -21,6 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
+import com.camflow.user.model.AccessRequest;
+import com.camflow.user.repository.AccessRequestRepository;
+
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -31,6 +34,7 @@ public class AuthService {
     private final ManagerProfileRepository managerProfileRepository;
     private final MemberProfileRepository memberProfileRepository;
     private final RecruiterProfileRepository recruiterProfileRepository;
+    private final AccessRequestRepository accessRequestRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final ProfileService profileService;
@@ -44,13 +48,18 @@ public class AuthService {
             throw new DuplicateResourceException("An account with email " + req.getEmail() + " already exists.");
         }
 
+        AccountStatus initialStatus = AccountStatus.ACTIVE;
+        if (req.getRole() == UserRole.STUDENT) {
+            initialStatus = AccountStatus.PENDING_VERIFICATION;
+        }
+
         User user = User.builder()
                 .email(req.getEmail())
                 .passwordHash(passwordEncoder.encode(req.getPassword()))
                 .role(req.getRole())
-                .organizationId(req.getOrganizationId())
-                .campusId(req.getCampusId() != null ? req.getCampusId() : "Main Campus")
-                .accountStatus(AccountStatus.ACTIVE)
+                .organizationId(req.getOrganizationId() != null ? req.getOrganizationId() : "RGU_MAIN")
+                .campusId(req.getCampusId() != null ? req.getCampusId() : "Rathinam Tech Zone Campus")
+                .accountStatus(initialStatus)
                 .emailVerified(true)
                 .build();
 
@@ -72,21 +81,37 @@ public class AuthService {
                     studentProfile.setUserId(savedUser.getId());
                     if (req.getName() != null) studentProfile.setName(req.getName());
                     if (req.getEmail() != null) studentProfile.setEmail(req.getEmail());
+                    // If student was pre-imported by admin, set account active immediately
+                    savedUser.setAccountStatus(AccountStatus.ACTIVE);
+                    userRepository.save(savedUser);
                 } else {
                     studentProfile = StudentProfile.builder()
                             .userId(savedUser.getId())
-                            .organizationId(req.getOrganizationId())
+                            .organizationId(req.getOrganizationId() != null ? req.getOrganizationId() : "RGU_MAIN")
                             .name(req.getName())
                             .email(req.getEmail())
                             .rollNumber(req.getRollNumber())
-                            .department(req.getDepartment())
-                            .graduationYear(req.getGraduationYear())
+                            .department(req.getDepartment() != null ? req.getDepartment() : "Computer Science & Engineering")
+                            .graduationYear(req.getGraduationYear() != null ? req.getGraduationYear() : 2026)
                             .mobileNumber(req.getMobileNumber())
                             .build();
+
+                    // Create pending access request for Org Admin approval
+                    AccessRequest request = AccessRequest.builder()
+                            .organizationId(req.getOrganizationId() != null ? req.getOrganizationId() : "RGU_MAIN")
+                            .campusId(req.getCampusId() != null ? req.getCampusId() : "Rathinam Tech Zone Campus")
+                            .studentName(req.getName() != null ? req.getName() : "Student Candidate")
+                            .email(req.getEmail())
+                            .rollNumber(req.getRollNumber())
+                            .department(req.getDepartment() != null ? req.getDepartment() : "Computer Science & Engineering")
+                            .status("PENDING")
+                            .build();
+                    accessRequestRepository.save(request);
                 }
                 StudentProfile savedStudentProfile = studentProfileRepository.save(studentProfile);
                 profileId = savedStudentProfile.getId();
                 break;
+
 
             case ORG_ADMIN:
                 AdminProfile adminProfile = AdminProfile.builder()
