@@ -6,8 +6,8 @@ import com.camflow.chat.model.Conversation;
 import com.camflow.chat.repository.ChatMessageRepository;
 import com.camflow.chat.repository.ConversationRepository;
 import com.camflow.common.enums.UserRole;
-import com.camflow.common.exception.AccessDeniedException;
-import com.camflow.common.exception.ResourceNotFoundException;
+import com.camflow.common.exception.CustomExceptions.AccessDeniedException;
+import com.camflow.common.exception.CustomExceptions.ResourceNotFoundException;
 import com.camflow.auth.model.User;
 import com.camflow.auth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -47,16 +47,28 @@ public class ChatService {
 
     @Transactional
     public Conversation getOrCreateTeamConversation(User currentUser, String memberUserId) {
-        // Enforce boundary: If current user is manager, verify member belongs to same org
-        User member = userRepository.findById(memberUserId)
-                .orElseThrow(() -> new ResourceNotFoundException("Member user not found with id: " + memberUserId));
+        User otherParty = userRepository.findById(memberUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + memberUserId));
 
-        if (!member.getOrganizationId().equals(currentUser.getOrganizationId())) {
+        if (!otherParty.getOrganizationId().equals(currentUser.getOrganizationId())) {
             throw new AccessDeniedException("Multi-tenant security violation: User is in another organization");
         }
 
-        String managerId = currentUser.getRole() == UserRole.ORG_MANAGER ? currentUser.getId() : memberUserId;
-        String memberId = currentUser.getRole() == UserRole.ORG_MANAGER ? memberUserId : currentUser.getId();
+        // Determine who is the manager and who is the member in this conversation
+        String managerId;
+        String memberId;
+        String participantEmail; // the "other" person shown in conversation list
+
+        if (currentUser.getRole() == UserRole.ORG_MANAGER) {
+            managerId       = currentUser.getId();
+            memberId        = memberUserId;
+            participantEmail = otherParty.getEmail(); // member's email shown to manager
+        } else {
+            // ORG_MEMBER initiating — memberUserId param is the manager they want to chat with
+            managerId        = memberUserId;
+            memberId         = currentUser.getId();
+            participantEmail = otherParty.getEmail(); // manager's email shown to member
+        }
 
         Optional<Conversation> existing = conversationRepository.findByOrganizationIdAndManagerUserIdAndMemberUserId(
                 currentUser.getOrganizationId(), managerId, memberId);
@@ -70,8 +82,8 @@ public class ChatService {
                 .conversationType("TEAM")
                 .managerUserId(managerId)
                 .memberUserId(memberId)
-                .participantName(member.getEmail())
-                .participantEmail(member.getEmail())
+                .participantName(participantEmail)
+                .participantEmail(participantEmail)
                 .lastMessage("Conversation started")
                 .lastMessageTime(LocalDateTime.now())
                 .unreadCountManager(0)
@@ -82,6 +94,7 @@ public class ChatService {
 
         return conversationRepository.save(conv);
     }
+
 
     @Transactional
     public ChatMessage sendMessage(User currentUser, SendMessageRequest request) {
