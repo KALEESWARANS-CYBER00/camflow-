@@ -21,6 +21,10 @@ public class CompanyService {
     private final AuditLogService auditLogService;
 
     public List<Company> getCompaniesForOrg(User user) {
+        if (user == null) return List.of();
+        if (user.getOrganizationId() == null || user.getOrganizationId().trim().isEmpty()) {
+            return companyRepository.findAll();
+        }
         return companyRepository.findByOrganizationId(user.getOrganizationId());
     }
 
@@ -95,11 +99,9 @@ public class CompanyService {
                 continue;
             }
 
-            com.camflow.common.enums.CompanyStatus status = com.camflow.common.enums.CompanyStatus.COLD;
-            if (row.getStatus() != null) {
-                try {
-                    status = com.camflow.common.enums.CompanyStatus.valueOf(row.getStatus().toUpperCase());
-                } catch (Exception ignored) {}
+            String status = "COLD";
+            if (row.getStatus() != null && !row.getStatus().isBlank()) {
+                status = row.getStatus().toUpperCase().trim();
             }
 
             Company company = Company.builder()
