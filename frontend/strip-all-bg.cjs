@@ -13,8 +13,8 @@ function processDirectory(dir) {
       processDirectory(filePath);
     } else if (file.endsWith('.tsx') || file.endsWith('.ts')) {
       let content = fs.readFileSync(filePath, 'utf8');
-      
-      // Remove hardcoded hex or rgb backgrounds that are light-colored
+
+      // Remove hotcoded hex or rgb backgrounds that are light-colored
       let newContent = content
         .replace(/background:\s*['"`](?:#ffffff|#fff|#f9fafb|#f3f4f6|#e5e7eb)['"`]/g, "background: 'var(--surface)'")
         .replace(/backgroundColor:\s*['"`](?:#ffffff|#fff|#f9fafb|#f3f4f6|#e5e7eb)['"`]/g, "backgroundColor: 'var(--surface)'")

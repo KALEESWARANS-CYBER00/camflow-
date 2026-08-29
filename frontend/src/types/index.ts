@@ -331,3 +331,32 @@ export interface MemberDashboardDto {
   myCompanies: Company[];
   recentApplications: JobApplication[];
 }
+
+
+export interface StudentDashboardData {
+  profile?: StudentProfile;
+  profileCompletion?: ProfileCompletionResult;
+  recommendedJobs?: Job[];
+  recentApplications?: JobApplication[];
+  notifications?: NotificationItem[];
+  savedJobs?: Job[];
+  [key: string]: any;
+}
+
+export interface EligibilityResult {
+  eligible: boolean;
+  message?: string;
+  reasons?: string[];
+  missingCriteria?: string[];
+  [key: string]: any;
+}
+
+export interface PlacementStatusData {
+  status?: string;
+  applications?: JobApplication[];
+  totalApplications?: number;
+  shortlistedCount?: number;
+  selectedCount?: number;
+  placed?: boolean;
+  [key: string]: any;
+}

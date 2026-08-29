@@ -21,7 +21,8 @@ public class CompanyService {
     private final AuditLogService auditLogService;
 
     public List<Company> getCompaniesForOrg(User user) {
-        if (user == null) return List.of();
+        if (user == null)
+            return List.of();
         if (user.getOrganizationId() == null || user.getOrganizationId().trim().isEmpty()) {
             return companyRepository.findAll();
         }
@@ -56,8 +57,8 @@ public class CompanyService {
         existing.setContactEmail(req.getContactEmail());
         existing.setContactPhone(req.getContactPhone());
         existing.setLocation(req.getLocation());
-        
-        // Org Admin can update status to sensitive values (WARM, HARD, DRIVE_COMPLETED)
+
+        // Org Admin can update status to sensitive values (WARM, hot, DRIVE_COMPLETED)
         if (req.getStatus() != null) {
             existing.setStatus(req.getStatus());
         }
@@ -66,12 +67,14 @@ public class CompanyService {
         Company updated = companyRepository.save(existing);
 
         auditLogService.logEvent(user.getId(), user.getEmail(), user.getOrganizationId(),
-                "COMPANY_UPDATED", "COMPANY", updated.getId(), "Updated company: " + updated.getCompanyName() + " [Status: " + updated.getStatus() + "]");
+                "COMPANY_UPDATED", "COMPANY", updated.getId(),
+                "Updated company: " + updated.getCompanyName() + " [Status: " + updated.getStatus() + "]");
 
         return updated;
     }
 
-    public com.camflow.placement.dto.CompanyImportResult importCompanies(List<com.camflow.placement.dto.CompanyImportRow> rows, User user) {
+    public com.camflow.placement.dto.CompanyImportResult importCompanies(
+            List<com.camflow.placement.dto.CompanyImportRow> rows, User user) {
         int total = rows.size();
         int validCount = 0;
         int duplicateCount = 0;

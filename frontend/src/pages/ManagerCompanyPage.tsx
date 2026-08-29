@@ -85,7 +85,7 @@ export const ManagerCompanyPage: React.FC = () => {
       'data:text/csv;charset=utf-8,Company Name,Industry,Website,Contact Email,Contact Phone,Location,Status\n' +
       'Zeta Suite,FinTech,https://zeta.tech,hr@zeta.tech,+91 9876543210,Bengaluru,WARM\n' +
       'Infosys Limited,IT Services,https://infosys.com,careers@infosys.com,+91 8028520261,Chennai,COLD\n' +
-      'TCS Digital,Technology,https://tcs.com,campus@tcs.com,+91 4466162000,Coimbatore,HARD\n';
+      'TCS Digital,Technology,https://tcs.com,campus@tcs.com,+91 4466162000,Coimbatore,hot\n';
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
@@ -283,7 +283,7 @@ export const ManagerCompanyPage: React.FC = () => {
                     >
                       <option value="COLD">COLD (Initial Outreach)</option>
                       <option value="WARM">WARM (Discussion)</option>
-                      <option value="HARD">HARD (Confirmed Drive)</option>
+                      <option value="hot">hot (Confirmed Drive)</option>
                       <option value="DRIVE_COMPLETED">DRIVE COMPLETED</option>
                     </select>
                   </div>

@@ -243,7 +243,7 @@ COLD
   ↓
 WARM
   ↓
-HARD
+hot
   ↓
 DRIVE COMPLETED
 ```
@@ -256,7 +256,7 @@ The company is present in the placement database but there is no active recruitm
 
 The institution has an active communication or potential recruitment relationship with the company.
 
-## HARD
+## hot
 
 The company is actively engaged in recruitment or a placement drive is being planned.
 
@@ -1162,7 +1162,7 @@ CAMFLOW
                             │
               ┌─────────────┼─────────────┐
               ↓             ↓             ↓
-            COLD          WARM          HARD
+            COLD          WARM          hot
                                           │
                                           ↓
                                       Add JD

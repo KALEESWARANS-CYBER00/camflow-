@@ -23,7 +23,8 @@ public class JobService {
     private final AuditLogService auditLogService;
 
     public List<Job> getJobsForOrg(User user) {
-        if (user == null) return List.of();
+        if (user == null)
+            return List.of();
         if (user.getOrganizationId() == null || user.getOrganizationId().trim().isEmpty()) {
             return jobRepository.findAll();
         }
@@ -39,7 +40,8 @@ public class JobService {
         Job saved = jobRepository.save(job);
 
         auditLogService.logEvent(user.getId(), user.getEmail(), user.getOrganizationId(),
-                "JOB_CREATED", "JOB", saved.getId(), "Created job posting: " + saved.getJobTitle() + " at " + saved.getCompanyName());
+                "JOB_CREATED", "JOB", saved.getId(),
+                "Created job posting: " + saved.getJobTitle() + " at " + saved.getCompanyName());
 
         return saved;
     }
@@ -57,7 +59,8 @@ public class JobService {
                 .organizationId(user.getOrganizationId())
                 .targetRole("ORG_ADMIN")
                 .title("Job Forwarded")
-                .message("Job '" + job.getJobTitle() + "' for " + job.getCompanyName() + " was forwarded by " + user.getEmail())
+                .message("Job '" + job.getJobTitle() + "' for " + job.getCompanyName() + " was forwarded by "
+                        + user.getEmail())
                 .category("JOB_FORWARDED")
                 .build();
         notificationRepository.save(adminNotif);
@@ -66,7 +69,8 @@ public class JobService {
                 .organizationId(user.getOrganizationId())
                 .targetRole("ORG_MANAGER")
                 .title("Job Forwarded")
-                .message("Job '" + job.getJobTitle() + "' for " + job.getCompanyName() + " was forwarded by " + user.getEmail())
+                .message("Job '" + job.getJobTitle() + "' for " + job.getCompanyName() + " was forwarded by "
+                        + user.getEmail())
                 .category("JOB_FORWARDED")
                 .build();
         notificationRepository.save(mgrNotif);
@@ -97,7 +101,7 @@ public class JobService {
 
         // Check historical data
         boolean hasApplications = job.getApplicationsCount() != null && job.getApplicationsCount() > 0;
-        
+
         if (hasApplications) {
             // Soft delete/archive
             job.setStatus("ARCHIVED");
@@ -106,7 +110,7 @@ public class JobService {
             auditLogService.logEvent(user.getId(), user.getEmail(), user.getOrganizationId(),
                     "JOB_ARCHIVED", "JOB", job.getId(), "Archived job due to existing history: " + job.getJobTitle());
         } else {
-            // Hard delete
+            // hot delete
             jobRepository.delete(job);
             auditLogService.logEvent(user.getId(), user.getEmail(), user.getOrganizationId(),
                     "JOB_DELETED", "JOB", job.getId(), "Permanently deleted job: " + job.getJobTitle());

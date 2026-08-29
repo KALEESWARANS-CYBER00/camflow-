@@ -18,7 +18,7 @@ import java.time.Instant;
 @AllArgsConstructor
 @Document(collection = "companies")
 @CompoundIndexes({
-    @CompoundIndex(name = "org_comp_name_idx", def = "{'organizationId': 1, 'companyName': 1}")
+        @CompoundIndex(name = "org_comp_name_idx", def = "{'organizationId': 1, 'companyName': 1}")
 })
 public class Company {
 
@@ -38,20 +38,25 @@ public class Company {
     private Integer employeeCount;
     private String managerId;
     private String memberId;
-    
-    // Statuses: COLD, WARM, HARD, DRIVE_COMPLETED
+
+    // Statuses: COLD, WARM, hot, DRIVE_COMPLETED
     @Builder.Default
     private String status = "WARM";
-    
+
     private String createdByUserId;
     private String createdByName;
     private String createdByRole;
-    
+
     @Builder.Default
     private Instant createdAt = Instant.now();
     @Builder.Default
     private Instant updatedAt = Instant.now();
 
-    public String getName() { return companyName; }
-    public void setName(String name) { this.companyName = name; }
+    public String getName() {
+        return companyName;
+    }
+
+    public void setName(String name) {
+        this.companyName = name;
+    }
 }

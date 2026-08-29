@@ -16,5 +16,5 @@ public class CompanyImportRow {
     private String contactEmail;
     private String contactPhone;
     private String location;
-    private String status; // COLD, WARM, HARD, DRIVE_COMPLETED
+    private String status; // COLD, WARM, hot, DRIVE_COMPLETED
 }

@@ -6,7 +6,7 @@ import { Building, Plus, Search, X, Globe, Mail, Phone, MapPin, AlertCircle, Ref
 const STATUS_COLORS: Record<string, { bg: string; color: string; label: string }> = {
   COLD: { bg: 'rgba(100,116,139,0.15)', color: '#64748b', label: 'Cold' },
   WARM: { bg: 'rgba(248,160,6,0.15)', color: '#d97706', label: 'Warm' },
-  HARD: { bg: 'rgba(220,47,2,0.15)', color: '#DC2F02', label: 'Hard' },
+  hot: { bg: 'rgba(220,47,2,0.15)', color: '#DC2F02', label: 'hot' },
   DRIVE_COMPLETED: { bg: 'rgba(16,185,129,0.15)', color: '#10b981', label: 'Drive Completed' },
 };
 
@@ -92,7 +92,7 @@ export const MemberCompaniesPage: React.FC = () => {
           <option value="ALL">All Statuses</option>
           <option value="COLD">Cold</option>
           <option value="WARM">Warm</option>
-          <option value="HARD">Hard</option>
+          <option value="hot">hot</option>
           <option value="DRIVE_COMPLETED">Drive Completed</option>
         </select>
       </div>
@@ -217,7 +217,7 @@ export const MemberCompaniesPage: React.FC = () => {
                   <select className="form-input" value={form.status || 'COLD'} onChange={e => setForm(p => ({ ...p, status: e.target.value as Company['status'] }))}>
                     <option value="COLD">Cold</option>
                     <option value="WARM">Warm</option>
-                    <option value="HARD">Hard</option>
+                    <option value="hot">hot</option>
                   </select>
                 </div>
               </div>
