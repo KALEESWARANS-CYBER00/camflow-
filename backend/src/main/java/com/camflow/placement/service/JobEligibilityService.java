@@ -54,11 +54,33 @@ public class JobEligibilityService {
             }
         }
 
-        // 3. Minimum CGPA Check
-        if (job.getMinCgpa() != null && job.getMinCgpa() > 0) {
+        // 3. Minimum CGPA & Academic Standard Checks
+        Double reqUg = job.getMinimumUgCgpa() != null ? job.getMinimumUgCgpa() : job.getMinCgpa();
+        if (reqUg != null && reqUg > 0) {
             Double cgpa = profile.getUgCgpa();
-            if (cgpa == null || cgpa < job.getMinCgpa()) {
-                reasons.add("Requires minimum CGPA of " + job.getMinCgpa() + " (Your CGPA: " + (cgpa != null ? cgpa : "N/A") + ")");
+            if (cgpa == null || cgpa < reqUg) {
+                reasons.add("Requires minimum UG CGPA of " + reqUg + " (Your CGPA: " + (cgpa != null ? cgpa : "N/A") + ")");
+            }
+        }
+
+        if (job.getMinimumSslc() != null && job.getMinimumSslc() > 0) {
+            Double sslc = profile.getSslcPercentage();
+            if (sslc == null || sslc < job.getMinimumSslc()) {
+                reasons.add("Requires minimum SSLC of " + job.getMinimumSslc() + "% (Your SSLC: " + (sslc != null ? sslc : "N/A") + "%)");
+            }
+        }
+
+        if (job.getMinimumHslc() != null && job.getMinimumHslc() > 0) {
+            Double hslc = profile.getHscPercentage();
+            if (hslc == null || hslc < job.getMinimumHslc()) {
+                reasons.add("Requires minimum HSC/HSLC of " + job.getMinimumHslc() + "% (Your HSLC: " + (hslc != null ? hslc : "N/A") + "%)");
+            }
+        }
+
+        if (job.getMinimumPgCgpa() != null && job.getMinimumPgCgpa() > 0) {
+            Double pgCgpa = profile.getPgCgpa();
+            if (pgCgpa == null || pgCgpa < job.getMinimumPgCgpa()) {
+                reasons.add("Requires minimum PG CGPA of " + job.getMinimumPgCgpa() + " (Your PG CGPA: " + (pgCgpa != null ? pgCgpa : "N/A") + ")");
             }
         }
 
@@ -70,7 +92,11 @@ public class JobEligibilityService {
             }
         }
 
-        // 5. Job Status Check
+        // 5. Job Deadline & Status Check
+        if (job.getApplicationDeadline() != null && java.time.Instant.now().isAfter(job.getApplicationDeadline())) {
+            reasons.add("Application deadline has passed (" + job.getApplicationDeadline() + ").");
+        }
+
         if (job.getStatus() != null && ("CLOSED".equalsIgnoreCase(job.getStatus()) || "DRAFT".equalsIgnoreCase(job.getStatus()) || "CANCELLED".equalsIgnoreCase(job.getStatus()))) {
             reasons.add("Job status is " + job.getStatus());
         }
