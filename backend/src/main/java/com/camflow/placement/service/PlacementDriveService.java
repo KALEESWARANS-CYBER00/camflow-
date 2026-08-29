@@ -23,6 +23,10 @@ public class PlacementDriveService {
     private final AuditLogService auditLogService;
 
     public List<PlacementDrive> getDrivesForOrg(User user) {
+        if (user == null) return List.of();
+        if (user.getOrganizationId() == null || user.getOrganizationId().trim().isEmpty()) {
+            return driveRepository.findAll();
+        }
         return driveRepository.findByOrganizationId(user.getOrganizationId());
     }
 
