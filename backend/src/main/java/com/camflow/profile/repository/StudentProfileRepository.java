@@ -12,5 +12,6 @@ public interface StudentProfileRepository extends MongoRepository<StudentProfile
     Optional<StudentProfile> findByUserId(String userId);
     Optional<StudentProfile> findByOrganizationIdAndRollNumber(String organizationId, String rollNumber);
     List<StudentProfile> findByOrganizationId(String organizationId);
+    long countByOrganizationId(String organizationId);
     boolean existsByOrganizationIdAndRollNumber(String organizationId, String rollNumber);
 }
